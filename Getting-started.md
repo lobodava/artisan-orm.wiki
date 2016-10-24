@@ -4,14 +4,14 @@ In order to start working with Artisan ORM:
 
 * Make sure that your Web.Config (or App.config) file contains the connection strings section.
 
-```xml
-<configuration>
-  <connectionStrings>
-    <add name="DatabaseConnection" 
-         connectionString="Data Source=.\SQLEXPRESS;Initial Catalog=Artisan;Integrated Security=True" />
-  </connectionStrings>
-</configuration> 
-```
+    ```xml
+    <configuration>
+      <connectionStrings>
+        <add name="DatabaseConnection" 
+             connectionString="Data Source=.\SQLEXPRESS;Initial Catalog=Artisan;Integrated Security=True" />
+      </connectionStrings>
+    </configuration> 
+    ```
 
 * Create your repository class inheriting it from the Artisan.Orm base repository:
 
