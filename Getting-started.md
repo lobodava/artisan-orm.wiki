@@ -24,7 +24,7 @@ public class Repository: RepositoryBase
 }
 ```
 
-Note that if your connection string name in Web.Config (or App.config) file is "DatabaseConnection" then you can skip the constructor for the repository. That connection string will be used by default.
+Note that if the connection string name in Web.Config (or App.config) file is "DatabaseConnection" then you can skip the constructor for the repository. That connection string will be used by default.
 
 If your connection string has another name or you have several connections strings then the connection string name or connection string itself can be passed as parameter to the base:
 
@@ -32,6 +32,13 @@ If your connection string has another name or you have several connections strin
 public class Repository: RepositoryBase
 {
     public Repository () : base ("AnotherConnection") {}
+
+    /* or
+    
+    var connectionString = @"Data Source=.\SQLEXPRESS;Initial Catalog=Artisan;Integrated Security=True";
+    public Repository () : base (connectionString) {}
+    
+    */
 }
 ```
 
