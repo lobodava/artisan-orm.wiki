@@ -1,8 +1,8 @@
 In order to start working with Artisan ORM:
 
-* Install the [NuGet package](https://www.nuget.org/packages/Artisan.ORM/) or add [Artisan.Orm](https://github.com/lobodava/artisan-orm/tree/master/Artisan.Orm) project to your solution. 
+1. Install the [NuGet package](https://www.nuget.org/packages/Artisan.ORM/) or add [Artisan.Orm](https://github.com/lobodava/artisan-orm/tree/master/Artisan.Orm) project to your solution. 
 
-* Make sure that your Web.Config (or App.config) file contains the connection strings section.
+2. Make sure that your Web.Config (or App.config) file contains the connection strings section.
 
     ```xml
     <configuration>
@@ -13,40 +13,66 @@ In order to start working with Artisan ORM:
     </configuration> 
     ```
 
-* Create your repository class inheriting it from the Artisan.Orm base repository:
+3. Create your repository class inheriting it from the Artisan.Orm base repository:
 
-```C#
-using Artisan.Orm;
+    ```C#
+    using Artisan.Orm;
 
-public class Repository: RepositoryBase
-{
+    public class Repository: RepositoryBase
+    {
 
-}
-```
+    }
+    ```
 
-Note that if the connection string name in Web.Config (or App.config) file is "DatabaseConnection" then you can skip the constructor for the repository. That "DatabaseConnection" connection string will be used by default.
+    Note that if the connection string name in Web.Config (or App.config) file is "DatabaseConnection" then you can skip the constructor for the repository. That "DatabaseConnection" connection string will be used by default.
 
-If your connection string has another name or you have several connection strings, then the connection string name or connection string itself can be passed as parameter to the base:
+    If your connection string has another name or you have several connection strings, then the connection string name or connection string itself can be passed as parameter to the base:
 
-```C#
-public class Repository: RepositoryBase
-{
-    public Repository () : base ("AnotherConnection") {}
+    ```C#
+    public class Repository: RepositoryBase
+    {
+        public Repository () : base ("AnotherConnection") {}
 
-    /* or
+        /* or
+   
+        private string connectionString = @"Data Source=.\SQLEXPRESS;Initial Catalog=Artisan;Integrated Security=True";
+        public Repository () : base (connectionString) {}
     
-    var connectionString = @"Data Source=.\SQLEXPRESS;Initial Catalog=Artisan;Integrated Security=True";
-    public Repository () : base (connectionString) {}
-    
-    */
-}
-```
+        */
+    }
+    ```
 
-* The RepositoryBase has two methods for SqlCommand initialization: GetByCommand<T> and ExecuteCommand (GetByCommandAsync and ExecuteCommandAsync for asynchronous methods). 
+    When a Repository class instance is created, the RepositoryBase creates an SqlConnection leaving it closed.
 
-    GetByCommand<T> method accepts ```C# Func<SqlCommand, T>``` as a parameter and has to return a result.
 
-    ExecuteCommand method  accepts ```C# Action<SqlCommand>``` and returns nothing/
+4. The RepositoryBase has two methods for SqlCommand initialization: GetByCommand&lt;T&gt; and ExecuteCommand (GetByCommandAsync&lt;T&gt; and ExecuteCommandAsync for asynchronous methods). 
+
+    **GetByCommand&lt;T&gt;** method accepts ```Func<SqlCommand, T>``` as a parameter and has to return a result.
+
+    ```C#
+    public User GetUserById(int id)
+    {
+        return GetByCommand(cmd =>    // SqlConnection is still closed here
+        {
+            cmd.UseProcedure("dbo.GetUserById"); // Configuring command with stored procedure name
+            cmd.AddIntParam("@Id", id);          // and parameters 
+
+            return cmd.ReadTo<User>(); // Open SqlConnection, read data, close SqlConnection.
+        });
+    }
+    ```
+
+   **ExecuteCommand** method  accepts ```Action<SqlCommand>``` and returns nothing.
      
-    
+    ```C#
+    public void DeleteUser(Int32 userId)
+    {
+        ExecuteCommand(cmd =>  // SqlConnection is closed here
+        {
+            cmd.UseProcedure("dbo.DeleteUser"); // Configuring command with stored procedure name
+            cmd.AddIntParam("@UserId", userId); // and parameters 
+        
+        }); //Executing command right after command configuration
+    }
+    ```  
 
