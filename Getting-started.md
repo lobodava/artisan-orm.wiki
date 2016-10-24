@@ -42,3 +42,11 @@ public class Repository: RepositoryBase
 }
 ```
 
+4. The RepositoryBase has two methods for SqlCommand initialization: GetByCommand<T> and ExecuteCommand (GetByCommandAsync and ExecuteCommandAsync for asynchronous methods). 
+
+    GetByCommand<T> method accepts ```C# Func<SqlCommand, T>``` as a parameter and has to return a result.
+
+    ExecuteCommand method  accepts ```C# Action<SqlCommand>``` and returns nothing/
+     
+    
+
