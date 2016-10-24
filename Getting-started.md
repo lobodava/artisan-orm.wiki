@@ -45,9 +45,9 @@ In order to start working with Artisan ORM:
     When a Repository class instance is created, the RepositoryBase creates an SqlConnection leaving it closed.
 
 
-4. The RepositoryBase has two methods for SqlCommand initialization: GetByCommand&lt;T&gt; and ExecuteCommand (GetByCommandAsync&lt;T&gt; and ExecuteCommandAsync for asynchronous methods). 
+4. The RepositoryBase has two methods for SqlCommand initialization: **GetByCommand&lt;T&gt;** and **ExecuteCommand**. **GetByCommandAsync&lt;T&gt;** and **ExecuteCommandAsync** for asynchronous methods. 
 
-    **GetByCommand&lt;T&gt;** method accepts ```Func<SqlCommand, T>``` as a parameter and has to return a result.
+    **GetByCommand&lt;T&gt;** method accepts ```Func<SqlCommand, T>``` as a parameter and has to return a result:
 
     ```C#
     public User GetUserById(int id)
@@ -57,12 +57,14 @@ In order to start working with Artisan ORM:
             cmd.UseProcedure("dbo.GetUserById"); // Configuring command with stored procedure name
             cmd.AddIntParam("@Id", id);          // and parameters 
 
-            return cmd.ReadTo<User>(); // Open SqlConnection, read data, close SqlConnection.
+            // SqlCommand extension opens SqlConnection, 
+            // reads data, closes SqlConnection and returns the result.
+            return cmd.ReadTo<User>();
         });
     }
     ```
 
-   **ExecuteCommand** method  accepts ```Action<SqlCommand>``` and returns nothing.
+   **ExecuteCommand** method  accepts ```Action<SqlCommand>``` and returns nothing:
      
     ```C#
     public void DeleteUser(Int32 userId)
@@ -72,7 +74,11 @@ In order to start working with Artisan ORM:
             cmd.UseProcedure("dbo.DeleteUser"); // Configuring command with stored procedure name
             cmd.AddIntParam("@UserId", userId); // and parameters 
         
-        }); //Executing command right after command configuration
+        }
+        // Right after command configuration,
+        // ExecuteCommand method opens SqlConnection, 
+        // executes ExecuteNonQueryCommand and closes SqlConnection
+       ); 
     }
     ```  
 
