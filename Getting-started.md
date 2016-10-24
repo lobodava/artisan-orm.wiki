@@ -1,0 +1,37 @@
+In order to start working with Artisan ORM:
+
+1. Install the [NuGet package](https://www.nuget.org/packages/Artisan.ORM/) or add [Artisan.Orm](https://github.com/lobodava/artisan-orm/tree/master/Artisan.Orm) project to your solution. 
+
+2. Make sure that your Web.Config (or App.config) file contains the connection strings section.
+
+```xml
+<configuration>
+  <connectionStrings>
+    <add name="DatabaseConnection" 
+         connectionString="Data Source=.\SQLEXPRESS;Initial Catalog=Artisan;Integrated Security=True" />
+  </connectionStrings>
+</configuration> 
+```
+
+3. Create your repository class inheriting it from the Artisan.Orm base repository:
+
+```C#
+using Artisan.Orm;
+
+public class Repository: RepositoryBase
+{
+
+}
+```
+
+Note that if your connection string name in Web.Config (or App.config) file is "DatabaseConnection" then you can skip the constructor for the repository. That connection string will be used by default.
+
+If your connection string has another name or you have several connections strings then the connection string name or connection string itself can be passed as parameter to the base:
+
+```C#
+public class Repository: RepositoryBase
+{
+    public Repository () : base ("AnotherConnection") {}
+}
+```
+
