@@ -24,9 +24,9 @@ public class Repository: RepositoryBase
 }
 ```
 
-Note that if the connection string name in Web.Config (or App.config) file is "DatabaseConnection" then you can skip the constructor for the repository. That connection string will be used by default.
+Note that if the connection string name in Web.Config (or App.config) file is "DatabaseConnection" then you can skip the constructor for the repository. That "DatabaseConnection" connection string will be used by default.
 
-If your connection string has another name or you have several connections strings then the connection string name or connection string itself can be passed as parameter to the base:
+If your connection string has another name or you have several connection strings, then the connection string name or connection string itself can be passed as parameter to the base:
 
 ```C#
 public class Repository: RepositoryBase
