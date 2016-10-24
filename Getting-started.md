@@ -59,10 +59,11 @@ In order to start working with Artisan ORM:
 
             // SqlCommand extension opens SqlConnection, 
             // reads data, closes SqlConnection and returns the result.
-            return cmd.ReadTo<User>();
+            return cmd.ReadTo<User>(); //*
         });
     }
     ```
+   _* Read more about [SqlCommand Extensions](https://github.com/lobodava/artisan-orm/wiki/SqlCommand-Extensions) provided by Artisan ORM._
 
    **ExecuteCommand** method  accepts ```Action<SqlCommand>``` and returns nothing:
      
