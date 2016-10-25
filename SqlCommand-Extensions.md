@@ -9,3 +9,22 @@ Artisan ORM provides the following SqlCommand extensions which can be used withi
     return cmd.ReadTo<User>();       // select * from vwUsers where Id = @Id
     return cmd.ReadTo<Record>();     // select * from vwRecords where Id = @Id 
     ```
+
+
+
+
+Artisan ORM provides SqlCommand extensions for a command configuration and SqlDataReader execution.
+
+## SqlCommand configuration extensions
+
+* Assign a stored procedure to the SqlCommand 
+
+    ```C# 
+    cmd.UseProcedure("dbo.GetUserById");
+    ```
+
+* Assign a SQL text to the SqlCommand 
+
+    ```C# 
+    cmd.UseSql("select * from vwUsers");
+    ```
