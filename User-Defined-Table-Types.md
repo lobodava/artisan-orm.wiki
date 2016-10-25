@@ -1,6 +1,10 @@
-The [User Defined Table Type](https://msdn.microsoft.com/en-us/library/ms175007.aspx) is a MS SQL Server object. For example:
+The [User Defined Table Type](https://msdn.microsoft.com/en-us/library/ms175007.aspx) is a MS SQL Server object. 
+
+For example:
 
 ```SQL
+-- TSQL
+
 create type dbo.UserTableType as table
 (
     Id	     int            not null    primary key clustered,
@@ -13,6 +17,8 @@ create type dbo.UserTableType as table
 A variable of the User Defined Table Type can be passed to a stored procedure as a parameter. 
 
 ```SQL
+-- TSQL
+
 create procedure dbo.SaveUsers
     @Users dbo.UserTableType readonly
 as
@@ -21,7 +27,24 @@ begin
 end
 ```
 
-ADO.NET can create a variable of the User Defined Table Type taking DataTable as a parameter or ```SqlDbType.Structured```.
+ADO.NET can create a variable of the User Defined Table Type taking a DataTable as ```SqlDbType.Structured``` parameter within SqlCommand configuration.
+
+In Artisan ORM it looks like:
+
+```C#
+// C#
+
+public void Save(IList<User> users)
+{
+    ExecuteCommand(cmd =>
+    {
+        cmd.UseProcedure("dbo.SaveUsers");
+        cmd.AddTableParam("@User", users.ToDataTable<User>());
+    });
+}
+```
+
+
 
  
 
