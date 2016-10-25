@@ -138,4 +138,4 @@ In order to start working with Artisan ORM:
 
     * [Mappers](https://github.com/lobodava/artisan-orm/wiki/Mappers) (C#) for each reading/saving type,
     * [User Defined Table Types](https://github.com/lobodava/artisan-orm/wiki/User-Defined-Table-Types) (TSQL) for types intended for saving,
-    * Stored Procedures (TSQL) for reading and saving.
+    * Stored Procedures (TSQL) to read, save and delete entities.
