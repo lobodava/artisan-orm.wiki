@@ -134,7 +134,7 @@ In order to start working with Artisan ORM:
     }
     ```
 
-6. Besided a repository and its methods, it is required to create:
+6. Besided the repository and its methods, it is required to create:
 
     * [Mappers](https://github.com/lobodava/artisan-orm/wiki/Mappers) (C#) for each reading/saving type,
     * [User Defined Table Types](https://github.com/lobodava/artisan-orm/wiki/User-Defined-Table-Types) (TSQL) for types intended for saving,
