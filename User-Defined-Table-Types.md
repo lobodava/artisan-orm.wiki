@@ -18,7 +18,7 @@ create procedure dbo.SaveUsers
 as
 begin
     ...
-end;
+end
 ```
 
 ADO.NET can create a variable of the User Defined Table Type taking DataTable as a parameter or ```SqlDbType.Structured```.
