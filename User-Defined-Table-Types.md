@@ -1,4 +1,4 @@
-The [User Defined Table Type](https://msdn.microsoft.com/en-us/library/ms175007.aspx) is a MS SQL Server object. 
+The [User Defined Table Type](https://msdn.microsoft.com/en-us/library/ms175007.aspx) is an MS SQL Server object. 
 
 For example:
 
@@ -39,7 +39,7 @@ public void Save(IList<User> users)
     ExecuteCommand(cmd =>
     {
         cmd.UseProcedure("dbo.SaveUsers");
-        cmd.AddTableParam("@User", users.ToDataTable<User>());
+        cmd.AddTableParam("@Users", users.ToDataTable<User>());
     });
 }
 ```
