@@ -2,7 +2,7 @@ In order to start working with Artisan ORM:
 
 1. Install the [NuGet package](https://www.nuget.org/packages/Artisan.ORM/) or add [Artisan.Orm](https://github.com/lobodava/artisan-orm/tree/master/Artisan.Orm) project to your solution. 
 
-2. Make sure that your Web.Config (or App.config) file contains the connection strings section.
+2. Make sure that your Web.Config (or App.config) file contains the ```connectionStrings``` section.
 
     ```xml
     <configuration>
@@ -13,7 +13,7 @@ In order to start working with Artisan ORM:
     </configuration> 
     ```
 
-3. Create your repository class inheriting it from the Artisan.Orm base repository:
+3. Create your repository class inheriting it from the ```Artisan.Orm.RepositoryBase```:
 
     ```C#
     using Artisan.Orm;
@@ -26,7 +26,7 @@ In order to start working with Artisan ORM:
 
     Note that if the connection string name in Web.Config (or App.config) file is "DatabaseConnection" then you can skip the constructor for the repository. That "DatabaseConnection" connection string will be used by default.
 
-    If your connection string has another name or you have several connection strings, then the connection string name or connection string itself can be passed as parameter to the base:
+    If your connection string has another name or you have several connection strings, then the connection string name or connection string itself can be passed as a parameter to the base:
 
     ```C#
     public class Repository: RepositoryBase
@@ -45,9 +45,9 @@ In order to start working with Artisan ORM:
     When a Repository class instance is created, the RepositoryBase creates an SqlConnection leaving it closed.
 
 
-4. The RepositoryBase has two methods for SqlCommand initialization: **GetByCommand&lt;T&gt;** and **ExecuteCommand**. **GetByCommandAsync&lt;T&gt;** and **ExecuteCommandAsync** for asynchronous methods. 
+4. The RepositoryBase has two methods for SqlCommand initialization: ```GetByCommand<T>``` and ```ExecuteCommand``` (accordingly ```GetByCommandAsync<T>``` and ```ExecuteCommandAsync``` for asynchronous methods). 
 
-    **GetByCommand&lt;T&gt;** method accepts ```Func<SqlCommand, T>``` as a parameter and has to return a result:
+    ```GetByCommand<T>``` method accepts ```Func<SqlCommand, T>``` as a parameter and has to return a result:
 
     ```C#
     public User GetUserById(int id)
@@ -65,7 +65,7 @@ In order to start working with Artisan ORM:
     ```
    _* Read more about [SqlCommand Extensions](https://github.com/lobodava/artisan-orm/wiki/SqlCommand-Extensions) provided by Artisan ORM._
 
-   **ExecuteCommand** method  accepts ```Action<SqlCommand>``` and returns nothing:
+   ```ExecuteCommand``` method  accepts ```Action<SqlCommand>``` and returns nothing:
      
     ```C#
     public void DeleteUser(Int32 userId)
@@ -82,4 +82,54 @@ In order to start working with Artisan ORM:
        ); 
     }
     ```  
+5. The ```RepositoryBase``` inherints IDisposable interface, so the best way of calling repository methods is within the ```using``` statement: 
 
+    ```C#
+    User user;
+
+    using (var repository = new Repository())
+    {
+        user = repository.GetUserById(i);
+    }
+    ```
+    
+    Or within ```try catch finaly```:
+
+    ```C#
+    Repository repository;
+    User user;
+
+    try 
+    {
+        repository = new Repository();
+        user = repository.GetUserById(i);
+    }
+    catch (Exception ex) 
+    {
+        ...
+    }
+    finaly {
+        repository.Dispose();
+    }
+    ```
+
+    Or to implement ```IDisposable``` interface in your calling class:
+
+    ```C#
+    public class DataService: IDisposable
+    {
+        private IDisposable repository;
+
+        public DataService () 
+        {
+            repository = new Repository();
+        }
+
+        ...
+        
+        public void Dispose()
+        {
+            repository.Dispose();
+        }
+    }
+    ```
