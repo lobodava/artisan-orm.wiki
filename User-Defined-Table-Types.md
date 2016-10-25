@@ -1,4 +1,4 @@
-The [User Defined Table Type](https://msdn.microsoft.com/en-us/library/ms175007.aspx) is MS SQL Server object:
+The [User Defined Table Type](https://msdn.microsoft.com/en-us/library/ms175007.aspx) is a MS SQL Server object. For example:
 
 ```SQL
 create type dbo.UserTableType as table
@@ -20,4 +20,8 @@ begin
     ...
 end;
 ```
+
+ADO.NET can create a variable of the User Defined Table Type taking DataTable as a parameter or ```SqlDbType.Structured```.
+
+ 
 
