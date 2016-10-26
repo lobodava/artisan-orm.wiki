@@ -28,3 +28,7 @@ Artisan ORM provides SqlCommand extensions for a command configuration and SqlDa
     ```C# 
     cmd.UseSql("select * from vwUsers");
     ```
+
+***
+
+_to be continued soon..._
