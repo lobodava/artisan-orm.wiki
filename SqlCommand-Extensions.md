@@ -18,7 +18,7 @@ Artisan ORM provides SqlCommand extensions for command configuration, parameter 
 
 See examples of the parameter extensions in [SqlParemeterTest.cs](https://github.com/lobodava/artisan-orm/blob/master/Tests/SqlParemeterTest.cs) file and associated [Stored Procedures](https://github.com/lobodava/artisan-orm/tree/master/Database/5.%20Procedures/SqlParameters).
 
-Below is a table of the corresponding types in C# and SQL Server, and the method used in Artisan ORM.
+Below is a table of the corresponding types in C# and SQL Server, and the methods used in Artisan ORM.
 
 | C# Type         | SQL Server Type        | Artisan ORM Method                   |
 |:----------------|:-----------------------|:-------------------------------------|
@@ -66,6 +66,19 @@ Artisan ORM provides the following SqlCommand extensions which can be used withi
     return cmd.ReadTo<string>();     // select 'Lorem ipsum'
     return cmd.ReadTo<User>();       // select * from vwUsers where Id = @Id
     return cmd.ReadTo<Record>();     // select * from vwRecords where Id = @Id 
+
+    // Example of a repository method
+    
+    public User GetUserById(int id)
+    {
+        return GetByCommand(cmd =>
+        {
+            cmd.UseSql("select * from vwUsers where Id = @Id");
+            cmd.AddIntParam("@Id", id);
+
+            return cmd.ReadTo<User>();
+        }
+    }
     ```
 
 
