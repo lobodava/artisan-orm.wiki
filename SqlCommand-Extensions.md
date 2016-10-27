@@ -1,19 +1,4 @@
-Artisan ORM provides the following SqlCommand extensions which can be used withing GetByCommand<T> method:
-
-* ```ReadTo<T>()``` - reads result of single ```select``` to value types (int, date, bool), string or class, for example:
-
-    ```C#
-    return cmd.ReadTo<int>();        // select 0
-    return cmd.ReadTo<bool>();       // select cast(0 as bit)
-    return cmd.ReadTo<string>();     // select 'Lorem ipsum'
-    return cmd.ReadTo<User>();       // select * from vwUsers where Id = @Id
-    return cmd.ReadTo<Record>();     // select * from vwRecords where Id = @Id 
-    ```
-
-
-
-
-Artisan ORM provides SqlCommand extensions for a command configuration and SqlDataReader execution.
+Artisan ORM provides SqlCommand extensions for command configuration, parameter addition and SqlDataReader execution.
 
 ## SqlCommand configuration extensions
 
@@ -28,6 +13,62 @@ Artisan ORM provides SqlCommand extensions for a command configuration and SqlDa
     ```C# 
     cmd.UseSql("select * from vwUsers");
     ```
+
+## SqlCommand parameter extensions
+
+See examples of the parameter extensions in [SqlParemeterTest.cs](https://github.com/lobodava/artisan-orm/blob/master/Tests/SqlParemeterTest.cs) file and associated [Stored Procedures](https://github.com/lobodava/artisan-orm/tree/master/Database/5.%20Procedures/SqlParameters).
+
+Below is a table of the corresponding types in C# and SQL Server, and the method used in Artisan ORM.
+
+| C# Type         | SQL Server Type        | Artisan ORM Method                   |
+|:----------------|:-----------------------|:-------------------------------------|
+| Boolean         | bit                    | AddBitParam()                        |
+| Byte            | tinyint                | AddTinyIntParam()                    |
+| Int16           | smallint               | AddSmallIntParam()                   |
+| Int32           | int                    | AddIntParam()                        |
+| Int64           | bigint                 | AddBigIntParam()                     |
+| Decimal         | decimal(p,s)           | AddDecimalParam()                    |
+| Decimal         | smallmoney             | AddSmallMoneyParam()                 |
+| Decimal         | money                  | AddMoneyParam()                      |
+| Single/float    | real / float(24)       | AddRealParam()                       |
+| Double          | float(_size_)          | AddFloatParam()                      |
+| Char            | char                   | AddCharParam()                       |
+| Char            | char                   | AddNCharParam()                      |
+| String          | varchar(_size_)        | AddVarcharParam()                    |
+| String          | nvarchar(_size_)       | AddNVarcharParam()                   |
+| String          | varchar(max)           | AddVarcharMaxParam()                 |
+| String          | nvarchar(max)          | AddNVarcharMaxParam()                |
+| Byte[]          | binary(_size_)         | AddBinaryParam()                     |
+| Byte[]          | varbinary(_size_)      | AddVarbinaryParam()                  |
+| Byte[]          | varbinary(max)         | AddVarbinaryMaxParam()               |
+| DateTime        | date                   | AddDateParam()                       |
+| Boolean         | time(_size_)           | AddTimeParam()                       |
+| DateTime        | smalldatetime          | AddSmallDateTimeParam()              |
+| DateTime        | datetime               | AddDateTimeParam()                   |
+| DateTime        | datetime2(_size_)      | AddDateTime2Param()                  |
+| DateTimeOffset  | datetimeoffset(_size_) | AddDateTimeOffsetParam()             |
+| Guid            | uniqueidentifier       | AddGuidParam()                       |
+| Byte[8]         | binary(8)              | AddRowVersionParam()                 |
+| String          | binary(8)              | AddRowVersionFromBase64StringParam() |
+| Int64           | binary(8)              | AddRowVersionFromInt64Param()        |
+| DataTable       | [UDTT](https://github.com/lobodava/artisan-orm/wiki/User-Defined-Table-Types)| AddTableParam() |
+
+
+## SqlCommand extensions for SqlDataReader execution
+
+Artisan ORM provides the following SqlCommand extensions which can be used within GetByCommand<T> method:
+
+* ```ReadTo<T>()``` - reads result of single ```select``` to value types (int, date, bool), string or class, for example:
+
+    ```C#
+    return cmd.ReadTo<int>();        // select 0
+    return cmd.ReadTo<bool>();       // select cast(0 as bit)
+    return cmd.ReadTo<string>();     // select 'Lorem ipsum'
+    return cmd.ReadTo<User>();       // select * from vwUsers where Id = @Id
+    return cmd.ReadTo<Record>();     // select * from vwRecords where Id = @Id 
+    ```
+
+
 
 ***
 
