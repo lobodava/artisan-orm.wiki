@@ -27,3 +27,9 @@
         cmd.CommandText = sql;
     }
     ```
+
+***
+
+[**Read Next &rArr;**](https://github.com/lobodava/artisan-orm/wiki/SqlCommand-%22AddParam%22-extensions)
+
+
