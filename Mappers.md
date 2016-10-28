@@ -4,10 +4,10 @@ Mapper methods work for two directions and each may have two static methods with
 
 * DataToEntity direction &#8212; is to read data by SqlDataReader and return an entity or row:
     * CreateEntity
-    * CreateEntityRow - reads data by SqlDataReader and return an Object[];
+    * CreateEntityRow
 * EntityToData direction &#8212; is to read an entity and create DataTable to pass it as a parameter to a stored procedure:  
-    * CreateDataTable - creates DataTable which corresponds User Define Table Type;
-    * CreateDataRow - creates Object[] where items correspond by quantity and order of colums in DataTable. 
+    * CreateDataTable
+    * CreateDataRow 
 
 ###MapperFor
 Here is the mapper for ```User``` type.
