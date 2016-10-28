@@ -33,7 +33,7 @@ Below is a table of the corresponding types in C# and SQL Server, and the method
 | Single/float    | real / float(24)       | AddRealParam()                       |
 | Double          | float(_size_)          | AddFloatParam()                      |
 | Char            | char                   | AddCharParam()                       |
-| Char            | char                   | AddNCharParam()                      |
+| Char            | nchar                  | AddNCharParam()                      |
 | String          | varchar(_size_)        | AddVarcharParam()                    |
 | String          | nvarchar(_size_)       | AddNVarcharParam()                   |
 | String          | varchar(max)           | AddVarcharMaxParam()                 |
@@ -58,7 +58,7 @@ Below is a table of the corresponding types in C# and SQL Server, and the method
 
 Artisan ORM provides the following SqlCommand extensions which can be used within GetByCommand<T> method:
 
-* ```ReadTo<T>()``` - reads result of single ```select``` to value types (int, date, bool), string or class, for example:
+* ```ReadTo<T>(), ReadToAsync<T>()``` - reads result of single ```select``` to value types (int, date, bool), string or class, for example:
 
     ```C#
     return cmd.ReadTo<int>();        // select 0
@@ -67,6 +67,11 @@ Artisan ORM provides the following SqlCommand extensions which can be used withi
     return cmd.ReadTo<User>();       // select * from vwUsers where Id = @Id
     return cmd.ReadTo<Record>();     // select * from vwRecords where Id = @Id 
 
+    // or async version
+    return cmd.ReadToAsync<int>();   // select 0
+    ```
+
+    ```C#
     // Example of a repository method
     
     public User GetUserById(int id)
@@ -77,7 +82,20 @@ Artisan ORM provides the following SqlCommand extensions which can be used withi
             cmd.AddIntParam("@Id", id);
 
             return cmd.ReadTo<User>();
-        }
+        });
+    }
+
+    // or its async version
+
+    public async Task<User> GetUserByIdAsync(int id)
+    {
+        return await GetByCommandAsync(cmd =>
+        {
+            cmd.UseProcedure("dbo.GetUserById");
+            cmd.AddIntParam("@Id", id);
+
+            return cmd.ReadToAsync<User>();
+        });
     }
     ```
 
