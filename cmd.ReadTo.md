@@ -1,7 +1,3 @@
-| Sync method            | Async method              | 
-|:-----------------------|:--------------------------|
-| ```ReadTo<T>()```      | ``` ReadToAsync<T>()```   | 
-
 SqlCommand extension method, which reads result of a **single** ```select``` to a value type (int, date, bool), string or single object.
 
 This method:
@@ -10,6 +6,10 @@ This method:
 * Read the first result, if exists;
 * Closes connection;
 * Returns result of T type.
+
+| Sync method            | Async method              | 
+|:-----------------------|:--------------------------|
+| ```ReadTo<T>()```      | ``` ReadToAsync<T>()```   | 
 
 For example:
 
