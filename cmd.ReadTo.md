@@ -1,9 +1,9 @@
-SqlCommand extension method, which reads result of a **single** ```select``` to a value type (int, date, bool), string or single object.
+SqlCommand extension method, which reads result of a **single** ```select``` with a single record to a value type (int, date, bool), string or single object.
 
 This method:
 * Opens connection;
 * Executes SqlDataReader with ```CommandBehavior.SingleRow``` flag;
-* Read the first result, if exists;
+* Reads the first record of the first ```select```;
 * Closes connection;
 * Returns result of T type.
 
@@ -30,8 +30,6 @@ return cmd.ReadTo<Record>();     // select * from vwRecords where Id = @Id
 // or async version
 return cmd.ReadToAsync<int>();   // select 0
 ```
-
- 
 
 Example of ```ReadTo<T>()``` in repository method:
 
