@@ -6,5 +6,5 @@ Artisan ORM provides the following SqlCommand extensions which can be used withi
 * [cmd.ReadToArray&lt;T&gt;()](https://github.com/lobodava/artisan-orm/wiki/cmd.ReadToArray)
 * cmd.ReadToRow()
 * cmd.ReadToRows()
-* cmd.GetByReader&lt;T&gt;(Func&lt;SqlDataReader, T&gt; func)
+* [cmd.GetByReader&lt;T&gt;(Func&lt;SqlDataReader, T&gt; func)](https://github.com/lobodava/artisan-orm/wiki/cmd.GetByReader)
 * cmd.ExecuteReader&lt;T&gt;(Action&lt;SqlDataReader&gt; action)
