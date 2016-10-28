@@ -11,7 +11,7 @@ This method:
 |:-----------------------|:--------------------------|
 | ```ReadTo<T>()```      | ``` ReadToAsync<T>()```   | 
 
-If ```select``` returns nothing, then ```ReadTo<T>()``` returns ```null``` for objects and strings or ```default(T)``` for value types. 
+If ```select``` returns nothing, then ```ReadTo<T>()``` returns ```null``` for objects and strings, or ```default(T)``` for value types. 
 
 Thus ```cmd.ReadTo<int>()``` in case of ```@@rowcount = 0``` returns 0. 
     
