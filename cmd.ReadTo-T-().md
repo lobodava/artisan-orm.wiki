@@ -1,0 +1,59 @@
+SqlCommand extension method, which reads result of a **single** ```select``` to a value type (int, date, bool), string or single object.
+
+This method:
+* Opens connection;
+* Executes SqlDataReader with ```CommandBehavior.SingleRow``` flag;
+* Read the first result, if exists;
+* Closes connection;
+* Returns result of T type.
+
+| Sync method            | Async method              | 
+|:-----------------------|:--------------------------|
+| ```ReadTo<T>()```      | ``` ReadToAsync<T>()```   | 
+
+For example:
+
+```C#
+return cmd.ReadTo<int>();        // select 0
+return cmd.ReadTo<bool>();       // select cast(0 as bit)
+return cmd.ReadTo<string>();     // select 'Lorem ipsum'
+return cmd.ReadTo<User>();       // select * from vwUsers where Id = @Id
+return cmd.ReadTo<Record>();     // select * from vwRecords where Id = @Id 
+
+// or async version
+return cmd.ReadToAsync<int>();   // select 0
+```
+
+If ```select``` returns nothing, then ```ReadTo<T>()``` returns ```null``` for objects and strings or ```default(T)``` for value types. For example ```cmd.ReadTo<int>()``` in case of ```@@rowcount = 0``` returns 0. 
+    
+If ```select``` returns more than one record, then ```ReadTo<T>()``` takes the first only.   
+
+Example of ```ReadTo<T>()``` in repository method:
+
+```C#    
+public User GetUserById(int id)
+{
+    return GetByCommand(cmd =>
+    {
+        cmd.UseSql("select * from vwUsers where Id = @Id");
+        cmd.AddIntParam("@Id", id);
+
+        return cmd.ReadTo<User>();
+    });
+}
+```
+
+Example of ```ReadToAsync<T>()``` in async repository method:
+
+```C#
+public async Task<User> GetUserByIdAsync(int id)
+{
+    return await GetByCommandAsync(cmd =>
+    {
+        cmd.UseProcedure("dbo.GetUserById");
+        cmd.AddIntParam("@Id", id);
+
+        return cmd.ReadToAsync<User>();
+    });
+}
+```
