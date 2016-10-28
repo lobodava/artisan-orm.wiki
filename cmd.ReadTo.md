@@ -11,7 +11,14 @@ This method:
 |:-----------------------|:--------------------------|
 | ```ReadTo<T>()```      | ``` ReadToAsync<T>()```   | 
 
-For example:
+If ```select``` returns nothing, then ```ReadTo<T>()``` returns ```null``` for objects and strings or ```default(T)``` for value types. 
+
+Thus ```cmd.ReadTo<int>()``` in case of ```@@rowcount = 0``` returns 0. 
+    
+If ```select``` returns more than one record, then ```ReadTo<T>()``` takes the first only.  
+
+
+### Examples:
 
 ```C#
 return cmd.ReadTo<int>();        // select 0
@@ -24,9 +31,7 @@ return cmd.ReadTo<Record>();     // select * from vwRecords where Id = @Id
 return cmd.ReadToAsync<int>();   // select 0
 ```
 
-If ```select``` returns nothing, then ```ReadTo<T>()``` returns ```null``` for objects and strings or ```default(T)``` for value types. For example ```cmd.ReadTo<int>()``` in case of ```@@rowcount = 0``` returns 0. 
-    
-If ```select``` returns more than one record, then ```ReadTo<T>()``` takes the first only.   
+ 
 
 Example of ```ReadTo<T>()``` in repository method:
 
