@@ -30,6 +30,6 @@
 
 ***
 
-[**Read Next &rArr;**](https://github.com/lobodava/artisan-orm/wiki/SqlCommand-%22AddParam%22-extensions)
+[**Read More &rArr;**](https://github.com/lobodava/artisan-orm/wiki/SqlCommand-%22AddParam%22-extensions)
 
 
