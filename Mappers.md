@@ -130,13 +130,13 @@ All ```ReadTo``` methods accept ```Func<SqlDataReader, T>``` as a parameter. So 
 cmd.ReadTo(UserMapper.CreateEntity);
 ``` 
 
-But Artisan ORM has a MappingManager matches mapper methods by ```MapperFor``` attribute and reserved ```CreateEntity``` name. And allows to write:
+Artisan ORM has a MappingManager which matches mapper methods by ```MapperFor``` attribute and reserved ```CreateEntity``` name. And allows to write:
 
 ```C#
 cmd.ReadTo<User>();
 ```  
 
-The same thing for ```ToDataTable``` extension method which create a DataTable and populate it with data. This method accept to parameters:
+The same thing is for ```ToDataTable``` extension method which create a DataTable and populate it with data. This method accept two parameters:
 
 ```C#
 cmd.AddTableParam("@User", user.ToDataTable(UserMapper.CreateDataTable, UserMapper.CreateDataRow));
