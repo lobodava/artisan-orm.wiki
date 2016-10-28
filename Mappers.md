@@ -2,10 +2,10 @@ Mappers in Artisan ORM are static classes decorated with ```MapperFor``` attribu
 
 Mapper methods work for two directions and each may have two static methods with reserved names:
 
-* DataToEntity &#8212; read data by SqlDataReader and return an entity or row:
+* DataToEntity direction &#8212; is to read data by SqlDataReader and return an entity or row:
     * CreateEntity
     * CreateEntityRow - reads data by SqlDataReader and return an Object[];
-* EntityToData &#8212; read an entity and create DataTable to pass it as a parameter to a stored procedure:  
+* EntityToData direction &#8212; is to read an entity and create DataTable to pass it as a parameter to a stored procedure:  
     * CreateDataTable - creates DataTable which corresponds User Define Table Type;
     * CreateDataRow - creates Object[] where items correspond by quantity and order of colums in DataTable. 
 
