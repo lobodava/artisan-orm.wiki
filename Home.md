@@ -3,3 +3,7 @@
 * [Getting started](https://github.com/lobodava/artisan-orm/wiki/Getting-started)
 
 * [SqlCommand Extensions](https://github.com/lobodava/artisan-orm/wiki/SqlCommand-Extensions)
+
+* [Mappers](https://github.com/lobodava/artisan-orm/wiki/Mappers)
+
+* [User Defined Table Types](https://github.com/lobodava/artisan-orm/wiki/User-Defined-Table-Types)
