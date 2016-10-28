@@ -109,7 +109,7 @@ public static Object[] CreateDataRow(User entity)
 }
 ```
 
-Examples
+###Examples
 
 See more examples of '''Mappers''' in Tests project:
 * [MapperFor(typeof(User) in Users](https://github.com/lobodava/artisan-orm/blob/master/Tests/DAL/Users/Models/User.cs) 
