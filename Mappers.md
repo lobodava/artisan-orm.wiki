@@ -20,7 +20,7 @@ public static class UserMapper
 
 ###CreateEntity 
 
-CreateEntity method reads data by SqlDataReader and returns an entity of ```MapperFor``` type
+CreateEntity method reads data by SqlDataReader and returns an entity of ```MapperFor``` type:
 
 ```C#
 public static User CreateEntity(SqlDataReader dr)
@@ -44,7 +44,7 @@ select Id, Login, Name, Email from dbo.Users;
 
 ###CreateEntityRow
 
-CreateEntityRow method reads data by SqlDataReader and returns an Object[];
+CreateEntityRow method reads data by SqlDataReader and returns an Object[ ]:
 ```C#
 public static Object[] CreateEntityRow(SqlDataReader dr)
 {
@@ -61,7 +61,7 @@ public static Object[] CreateEntityRow(SqlDataReader dr)
 
 ###CreateDataTable
 
-CreateDataTable method creates DataTable which corresponds User Define Table Type;
+CreateDataTable method creates DataTable which corresponds User Define Table Type:
 
 ```C#
 
@@ -91,7 +91,7 @@ create type dbo.UserTableType as table
 ```
 
 ###CreateDataRow
-CreateDataRow method creates Object[] where items correspond to columns in DataTable by quantity and order:
+CreateDataRow method creates Object[ ] where items correspond to columns in DataTable by quantity and order:
 
 ```C#
 public static Object[] CreateDataRow(User entity)
@@ -120,7 +120,37 @@ See more examples of '''Mappers''' in Tests project:
 * [MapperFor(typeof(ChildRecord) in GrandRecords](https://github.com/lobodava/artisan-orm/blob/master/Tests/DAL/GrandRecords/Models/ChildRecord.cs)
 
 
+###What the Mappers are for?
 
+Mappers are required for SqlCommand and SqlDataReader extensions which read data. 
+
+All ```ReadTo``` methods accept ```Func<SqlDataReader, T>``` as a parameter. So to read a User we can write:
+
+```C#
+cmd.ReadTo(UserMapper.CreateEntity);
+``` 
+
+But Artisan ORM has a MappingManager matches mapper methods by ```MapperFor``` attribute and reserved ```CreateEntity``` name. And allows to write:
+
+```C#
+cmd.ReadTo<User>();
+```  
+
+The same thing for ```ToDataTable``` extension method which create a DataTable and populate it with data. This method accept to parameters:
+
+```C#
+cmd.AddTableParam("@User", user.ToDataTable(UserMapper.CreateDataTable, UserMapper.CreateDataRow));
+```  
+
+MappingManager allows to simplify the code:
+
+```C#
+cmd.AddTableParam("@User", user.ToDataTable());
+```  
+
+
+
+ 
 
 
 
