@@ -1,4 +1,4 @@
-SqlCommand extension method, which initializes SqlDataReader and pass the control to the Func parameter.
+```cmd.GetByReader``` is SqlCommand extension method, which initializes SqlDataReader and pass the control to the Func parameter.
 
 This method:
 * Opens connection;
@@ -24,7 +24,7 @@ The reading of each ```select``` is carried out by SqlDataReader extension metho
 Example of ```GetByReader<T>(Func<SqlDataReader, T> func)``` in repository method:
 
 ```C#    
-public User GetById(int id)
+public User GetUserById(int id)
 {
     return GetByCommand(cmd =>
     {
