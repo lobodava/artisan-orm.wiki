@@ -1,9 +1,11 @@
-SqlCommand extension method, which reads result of a **single** ```select``` with a single record to a value type (int, date, bool), string or single object.
+SqlCommand extension method, which reads result of a **single** ```select``` with a single record to a value type (int, date, bool), string or single object. 
+
+If T type is object cmd.ReadTo method looks for MapperFor(T) class and its CreateEntity method. If CreateEntity is not found cmd.ReadTo throws NullReferenceException.
 
 This method:
 * Opens connection;
 * Executes SqlDataReader with ```CommandBehavior.SingleRow``` flag;
-* Reads the first record of the first ```select```;
+* Reads the first record of the first ```select``` with MapperFor(T).CreateEntity method;
 * Closes connection;
 * Returns result of T type.
 
