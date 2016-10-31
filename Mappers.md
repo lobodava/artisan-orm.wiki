@@ -36,7 +36,7 @@ public static User CreateObject(SqlDataReader dr)
 }
 ```
 
-The order an quantity of columns correspond to ```select``` statement:
+The order and quantity of columns correspond to ```select``` statement:
 
 ```SQL
 select Id, Login, Name, Email from dbo.Users;
