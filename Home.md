@@ -2,6 +2,8 @@
 
 * [Getting started](https://github.com/lobodava/artisan-orm/wiki/Getting-started)
 
+* [RepositoryBase](https://github.com/lobodava/artisan-orm/wiki/RepositoryBase)
+
 * [SqlCommand Extensions](https://github.com/lobodava/artisan-orm/wiki/SqlCommand-Extensions)
 
 * [Mappers](https://github.com/lobodava/artisan-orm/wiki/Mappers)
