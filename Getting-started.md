@@ -45,9 +45,15 @@ In order to start working with Artisan ORM:
     When a Repository class instance is created, the RepositoryBase creates an SqlConnection leaving it closed.
 
 
-4. The RepositoryBase has two methods for SqlCommand initialization: ```GetByCommand<T>``` and ```ExecuteCommand``` (accordingly ```GetByCommandAsync<T>``` and ```ExecuteCommandAsync``` for asynchronous methods). 
+4. The RepositoryBase has three methods for SqlCommand initialization: 
 
-    ```GetByCommand<T>``` method accepts ```Func<SqlCommand, T>``` as a parameter and has to return a result:
+    | Sync method                                | Async method                                    | 
+    |:-------------------------------------------|:------------------------------------------------|
+    |```T GetByCommand<T>(Func<SqlCommand, T>)```|```T GetByCommandAsync<T>(Func<SqlCommand, T>)```| 
+    |```void RunCommand(Action<SqlCommand>)```   |```void RunCommandAsync(Action<SqlCommand, T>)```| 
+    |```int ExecuteCommand()```                  |```int ExecuteCommandAsync()```                  | 
+
+    For example:
 
     ```C#
     public User GetUserById(int id)
@@ -59,29 +65,27 @@ In order to start working with Artisan ORM:
 
             // SqlCommand extension opens SqlConnection, 
             // reads data, closes SqlConnection and returns the result.
-            return cmd.ReadTo<User>(); //*
+            return cmd.ReadTo<User>();
         });
     }
-    ```
-   _* Read more about [SqlCommand Extensions](https://github.com/lobodava/artisan-orm/wiki/SqlCommand-Extensions) provided by Artisan ORM._
 
-   ```ExecuteCommand``` method  accepts ```Action<SqlCommand>``` and returns nothing:
-     
-    ```C#
     public void DeleteUser(Int32 userId)
     {
         ExecuteCommand(cmd =>  // SqlConnection is closed here
         {
             cmd.UseProcedure("dbo.DeleteUser"); // Configuring command with stored procedure name
-            cmd.AddIntParam("@UserId", userId); // and parameters 
-        
+            cmd.AddIntParam("@UserId", userId); // and parameters         
         }
         // Right after command configuration,
         // ExecuteCommand method opens SqlConnection, 
         // executes ExecuteNonQueryCommand and closes SqlConnection
        ); 
     }
-    ```  
+
+
+    ```
+   _Read more about [SqlCommand Extensions](https://github.com/lobodava/artisan-orm/wiki/SqlCommand-Extensions) provided by Artisan ORM._
+
 5. The ```RepositoryBase``` inherints IDisposable interface, so the best way of calling repository methods is within the ```using``` statement: 
 
     ```C#
@@ -134,7 +138,7 @@ In order to start working with Artisan ORM:
     }
     ```
 
-6. Besided the repository and its methods, it is required to create:
+6. Besides the repository and its methods, it is required to create:
 
     * [Mappers](https://github.com/lobodava/artisan-orm/wiki/Mappers) (C#) for each reading/saving type,
     * [User Defined Table Types](https://github.com/lobodava/artisan-orm/wiki/User-Defined-Table-Types) (TSQL) for types intended for saving,
