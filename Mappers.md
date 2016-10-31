@@ -136,25 +136,14 @@ Artisan ORM has a MappingManager which matches mapper methods by ```MapperFor```
 cmd.ReadTo<User>();
 ```  
 
-The same thing is for ```ToDataTable``` extension method which create a DataTable and populate it with data. This method accept two parameters:
+The same thing is for ```cmd.AddTableParam``` extension method which creates a DataTable and populates it with data. 
 
 ```C#
-cmd.AddTableParam("@User", user.ToDataTable(UserMapper.CreateDataTable, UserMapper.CreateDataRow));
-```  
+cmd.AddTableParam("@User", user);
+-- or
+cmd.AddTableParam("@Users", users);
+``` 
 
-MappingManager allows to simplify the code:
+The MappingManager finds ```CreateDataTable``` and ```CreateDataRow``` methods by type and lets ```cmd.AddTableParam``` do the magic.
 
-```C#
-cmd.AddTableParam("@User", user.ToDataTable());
-```  
-
-
-
- 
-
-
-
-
-***
-
-_to be continued soon..._
+The MappingManager looks for the mapping methods only once, on the application start, and then keeps them as delegates in dictionaries. So all the rest calls of mapping methods do not involve the reflection.
