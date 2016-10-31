@@ -3,7 +3,7 @@
 This method:
 * Opens connection;
 * Executes SqlDataReader;
-* Call the Func parameter passing SqlDataReader as an argument;
+* Call the Func parameter passing SqlDataReader as an argument to it;
 * Gets result of T type from the Func parameter;
 * Closes connection;
 * Returns result of T type.
