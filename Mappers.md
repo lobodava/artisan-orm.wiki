@@ -2,10 +2,10 @@ Mappers in Artisan ORM are static classes decorated with ```MapperFor``` attribu
 
 Mapper methods work for two directions and each may have two static methods with reserved names:
 
-* DataToEntity direction &#8212; is to read data by SqlDataReader and return an entity or row:
-    * CreateEntity
-    * CreateEntityRow
-* EntityToData direction &#8212; is to read an entity and create DataTable to pass it as a parameter to a stored procedure:  
+* DataToObject direction &#8212; is to read data by SqlDataReader and return an object or row:
+    * CreateObject
+    * CreateObjectRow
+* ObjectToData direction &#8212; is to read an object and create DataTable to pass it as a parameter to a stored procedure:  
     * CreateDataTable
     * CreateDataRow 
 
@@ -18,12 +18,12 @@ public static class UserMapper
 {
 ```
 
-###CreateEntity 
+###CreateObject 
 
-CreateEntity method reads data by SqlDataReader and returns an entity of ```MapperFor``` type:
+CreateObject method reads data by SqlDataReader and returns an object of ```MapperFor``` type:
 
 ```C#
-public static User CreateEntity(SqlDataReader dr)
+public static User CreateObject(SqlDataReader dr)
 {
     var i = 0;
     return new User 
@@ -42,11 +42,11 @@ The order an quantity of columns correspond to ```select``` statement:
 select Id, Login, Name, Email from dbo.Users;
 ```
 
-###CreateEntityRow
+###CreateObjectRow
 
-CreateEntityRow method reads data by SqlDataReader and returns an Object[ ]:
+CreateObjectRow method reads data by SqlDataReader and returns an Object[ ]:
 ```C#
-public static Object[] CreateEntityRow(SqlDataReader dr)
+public static Object[] CreateObjectRow(SqlDataReader dr)
 {
     var i = 0;
     return new Object[]
@@ -94,17 +94,17 @@ create type dbo.UserTableType as table
 CreateDataRow method creates Object[ ] where items correspond to columns in DataTable by quantity and order:
 
 ```C#
-public static Object[] CreateDataRow(User entity)
+public static Object[] CreateDataRow(User obj)
 {
-    if (entity.Id == 0) 
-        entity.Id = Int32NegativeIdentity.Next;
+    if (obj.Id == 0) 
+        obj.Id = Int32NegativeIdentity.Next;
 
     return new object[]
     {
-        entity.Id    ,
-        entity.Login ,
-        entity.Name  ,
-        entity.Email
+        obj.Id    ,
+        obj.Login ,
+        obj.Name  ,
+        obj.Email
     };
 }
 ```
@@ -127,10 +127,10 @@ Mappers are required for SqlCommand and SqlDataReader extensions which read data
 All ```ReadTo``` methods accept ```Func<SqlDataReader, T>``` as a parameter. So to read a User we can write:
 
 ```C#
-cmd.ReadTo(UserMapper.CreateEntity);
+cmd.ReadTo(UserMapper.CreateObject);
 ``` 
 
-Artisan ORM has a MappingManager which matches mapper methods by ```MapperFor``` attribute and reserved ```CreateEntity``` name. And allows to write:
+Artisan ORM has a MappingManager which matches mapper methods by ```MapperFor``` attribute and reserved ```CreateObject``` name. And allows to write:
 
 ```C#
 cmd.ReadTo<User>();
