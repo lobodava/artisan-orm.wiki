@@ -56,7 +56,7 @@ public User GetUserById(int id)
 {
     User user;
 
-    return RunCommand( cmd =>  // here is just created SqlCommand 
+    RunCommand( cmd =>  // here is just created SqlCommand 
     {
         // SqlConnection is still closed here
        
