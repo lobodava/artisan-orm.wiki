@@ -45,13 +45,7 @@ In order to start working with Artisan ORM:
     When a Repository class instance is created, the RepositoryBase creates an SqlConnection leaving it closed.
 
 
-4. The RepositoryBase has three methods for SqlCommand initialization: 
-
-    | Sync method                                | Async method                                    | 
-    |:-------------------------------------------|:------------------------------------------------|
-    |```T GetByCommand<T>(Func<SqlCommand, T>)```|```T GetByCommandAsync<T>(Func<SqlCommand, T>)```| 
-    |```void RunCommand(Action<SqlCommand>)```   |```void RunCommandAsync(Action<SqlCommand>)```   | 
-    |```int ExecuteCommand(Action<SqlCommand>)```|```int ExecuteCommandAsync(Action<SqlCommand>)```| 
+4. Add your repository methods basing then on [Artisan ORM methods for SqlCommand initialization](https://github.com/lobodava/artisan-orm/wiki/RepositoryBase-methods-for-SqlCommand-initialization): 
 
     For example:
 
@@ -81,7 +75,6 @@ In order to start working with Artisan ORM:
         // executes ExecuteNonQueryCommand and closes SqlConnection
        ); 
     }
-
 
     ```
    _Read more about [SqlCommand Extensions](https://github.com/lobodava/artisan-orm/wiki/SqlCommand-Extensions) provided by Artisan ORM._
