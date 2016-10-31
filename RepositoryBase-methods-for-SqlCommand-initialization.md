@@ -1,6 +1,6 @@
 The RepositoryBase constructor:
 * finds a connection string,
-* creates an SqlConnection living it closed,
+* creates an SqlConnection leaving it closed,
 * assignes the SqlConnection to its public Connection property.
 
 So if your repository is inherited from the RepositoryBase and when you create a repository method it has an access to the existing but closed Connection.
