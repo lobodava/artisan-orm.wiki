@@ -91,18 +91,40 @@ public User GetById(int id)
 }
 ```
 
-***
-to be continued...
+###ExecuteCommand
+
+Creates SqlCommand, passes it to Action<SqlCommand> argument as ```cmd``` parameter, returns int ReturnValue. 
+
+```SQL
+-- ReturnValue  is integer value which is retuned by SQL statement:
+return 0;
+```
+
+This method is used when we intend to execute command without data readting.
 
 
 
+Example:
 
+```C#
+public Boolean DeleteUser(Int32 userId)
+{
+    var returnValue = ExecuteCommand(cmd =>  // here is just created SqlCommand 
+    {
+        // SqlConnection is closed here
 
+        // Configuring command with stored procedure name and parameters  
+        cmd.UseProcedure("dbo.DeleteUser"); 
+        cmd.AddIntParam("@UserId", userId); 
 
+        // Do not call any executing methods here    
+    }
+    // Right after command configuration,
+    // ExecuteCommand method opens SqlConnection, 
+    // executes ExecuteNonQueryCommand 
+    // closes SqlConnection and disposes SqlCommand 
+    ); 
 
-
-
-
-
-
-
+    return (returnValue == 0);
+}
+```
