@@ -1,4 +1,4 @@
-Repository Base is a class from which to inherit repositories for entities.
+Repository Base is a class from which to inherit custom repositories.
 
 RepositoryBase initializes SqlConnection and keeps it in public property Connection.
 
