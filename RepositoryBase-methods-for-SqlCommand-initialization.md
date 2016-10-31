@@ -13,16 +13,17 @@ The are three methods in RepositoryBase that allow to initiate a SqlCommand and 
 |```void RunCommand(Action<SqlCommand>)```    |
 |```int ExecuteCommand(Action<SqlCommand>)``` |
 
-| Async methods                                   |
-|:------------------------------------------------|
-|```T GetByCommandAsync<T>(Func<SqlCommand, T>)```|
-|```void RunCommandAsync(Action<SqlCommand>)```   |
-|```int ExecuteCommandAsync(Action<SqlCommand>)```| 
+| Async methods                                               |
+|:------------------------------------------------------------|
+|```async Task<T> GetByCommandAsync<T>(Func<SqlCommand, T>)```|
+|```async Task RunCommandAsync(Action<SqlCommand>)```         |
+|```async Task<int> ExecuteCommandAsync(Action<SqlCommand>)```| 
 
 ###GetByCommand
 
-Creates SqlCommand, passes it to Func<SqlCommand, T> argument, returns a result of type T. 
-This method is used when we intends to get a result from the command.
+Creates SqlCommand, passes it to Func<SqlCommand, T> argument as ```cmd``` parameter, returns a result of type T. 
+
+This method is used when we intend to get a result from a command.
 
 Example:
 
@@ -37,37 +38,54 @@ public User GetUserById(int id)
         cmd.UseProcedure("dbo.GetUserById"); 
         cmd.AddIntParam("@Id", id);         
 
-        // SqlCommand extension opens SqlConnection, 
+        // SqlCommand extension cmd.ReadTo opens SqlConnection, 
         // reads data, closes SqlConnection and returns the result.
-        return cmd.ReadTo<User>();
+        var user = cmd.ReadTo<User>();
+        
+        // Func parameter is returning result here
+        return user;
     });
 }
 ```
 
 ###RunCommand
 
-Creates SqlCommand, passes it to Action<SqlCommand> parameter, returns nothing. 
+Creates SqlCommand, passes it to Action<SqlCommand> argument as ```cmd``` parameter, returns nothing. 
+
 This method is used when we intend to set variables that are out of the command execution block.
 
 Example:
 
 ```C#
-public User GetUserById(int id)
+public User GetById(int id)
 {
     User user;
+    byte[] roleIds;
 
-    RunCommand( cmd =>  // here is just created SqlCommand 
+    RunCommand( cmd =>   // here is just created SqlCommand 
     {
-        // SqlConnection is still closed here
-       
         // Configuring command with stored procedure name and parameters 
-        cmd.UseProcedure("dbo.GetUserById"); 
-        cmd.AddIntParam("@Id", id);         
+        cmd.UseProcedure("dbo.GetUserById");
+        cmd.AddIntParam("@Id", id);
 
-        // SqlCommand extension opens SqlConnection, 
-        // reads data, closes SqlConnection.
-        user = cmd.ReadTo<User>();
-    });
+        // SqlCommand extension cmd.ExecuteReader opens SqlConnection, 
+        // and pass SqlDataReader as an argument 
+        cmd.ExecuteReader(reader =>
+        {
+            // reader reads two Result Sets here
+            user    = reader.ReadTo<User>();
+            roleIds = reader.ReadToArray<byte>();
+        }
+        // cmd.ExecuteReader closes SqlConnection here
+        );
+    }
+    // RunCommand Disposes SqlCommand here
+    );
+
+    // Do some work outside RunCommand block
+    // having released valuable resources such as a Connection
+    if (user != null)
+        user.Roles = ResolveRoles(roleIds);
 
     return user;
 }
