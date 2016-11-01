@@ -7,5 +7,5 @@ This option is [SQL code generation](https://github.com/lobodava/artisan-orm/blo
 1. Open the script in Sql Server Management Studio or Visual Studio.
 2. Change the declared variables with the values you need.
 3. Boldly execute the script - it changes nothing!
-4. The genereted code should appear in the message panel below.
+4. The generated code should appear in the message panel below.
 5. After small revision the code can be used in the real case.
