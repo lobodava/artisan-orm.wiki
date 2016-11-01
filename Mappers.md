@@ -146,4 +146,33 @@ cmd.AddTableParam("@Users", users);
 
 The MappingManager finds ```CreateDataTable``` and ```CreateDataRow``` methods by type and lets ```cmd.AddTableParam``` do the magic.
 
-The MappingManager is static class and it looks for the mapping methods in its constructor, i.e., only once, on the first call of its any method, and then keeps them as delegates in dictionaries. So all the rest calls of mapping methods do not involve the reflection.
+The MappingManager is static class and it looks for the mapping methods in the constructor, i.e., only once, on the first call of its any method, and then keeps them as delegates in dictionaries. So all the rest calls of mapping methods do not involve the reflection.
+
+
+###RequiredMethod
+
+The MappingManager looks for the methods by theirs names: CreateObject, CreateObjectRow, CreateDataTable and CreateDataRow. It is not necessary to include all four reserved methods. If the object is "read only", a Mapper for it may have CreateObject method only.
+
+Because of Mappers are static and the only link to the target class is the MapperFor attribute, the compiller does not throws any errors if it does not find a method with the reserved name.
+
+To make sure the MappingManager checks for the existing of a certain method, the MapperFor attribute may have additional parameter of RequiredMethod enum:
+
+|Value             |Meaning           |
+|:-----------------|:-----------------|
+|All | Check if all four methods exists: CreateObject, CreateObjectRow, CreateDataTable and CreateDataRow.|
+|AllMain | Check if all three main methods exists: CreateObject, CreateObjectRow and CreateDataTable.|
+|BothForObject | Check if both CreateObject and CreateObjectRow methods exist.|
+|BothForDataTable | Check if CreateDataTable and CreateDataRow methods exist.|
+|CreateObject | Check if CreateObject method exists.|
+|CreateObjectRow | Check if CreateObjectRow method exists.|
+
+Examples:
+```C#
+[MapperFor(typeof(RecordType), RequiredMethod.CreateObject)]
+
+[MapperFor(typeof(User), RequiredMethod.AllMain )]
+
+[MapperFor(typeof(User), RequiredMethod.CreateObject, RequiredMethod.BothForDataTable )]
+```
+
+
