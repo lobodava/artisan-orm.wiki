@@ -138,6 +138,29 @@ public static Object[] CreateDataRow(ChildRecord obj)
 
 ``` 
 
+So after the Mappers do their work, the stored procedure receives the following tables: 
 
+@GrandRecords
 
+|Id           |Name  |
+|-------------|------|
+| 1           |  (A) |
+| -2147483648 |  (B) |
+
+@Records
+
+|Id           |GrandRecordId| Name   |
+|-------------|-------------|--------|
+| 1           | 1           |  (A)A  |
+| -2147483647 | 1           |  (A)B  |
+| -2147483646 | -2147483648 |  (B)A  |
+
+@ChildRecords
+
+|Id           |   RecordId  | Name   |
+|-------------|-------------|--------|
+| 1           | 1           |  (A)Aa |
+| -2147483645 | 1           |  (A)Ab |
+| -2147483644 | -2147483647 |  (A)Ba |
+| -2147483643 | -2147483647 |  (A)Bb |
 
