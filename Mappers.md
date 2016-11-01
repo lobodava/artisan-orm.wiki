@@ -146,4 +146,4 @@ cmd.AddTableParam("@Users", users);
 
 The MappingManager finds ```CreateDataTable``` and ```CreateDataRow``` methods by type and lets ```cmd.AddTableParam``` do the magic.
 
-The MappingManager looks for the mapping methods only once, on the application start, and then keeps them as delegates in dictionaries. So all the rest calls of mapping methods do not involve the reflection.
+The MappingManager is static class and it looks for the mapping methods in its constructor, i.e., only once, on the first call of its any method, and then keeps them as delegates in dictionaries. So all the rest calls of mapping methods do not involve the reflection.
