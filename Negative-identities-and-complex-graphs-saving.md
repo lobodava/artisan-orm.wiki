@@ -83,6 +83,13 @@ Because our tables in Database are linked by foreign keys GrandRecordId and Reco
 
 What is more, the identities of new objects have to be unique! Otherwise, we can not distinguish the Records of GrandRecord (A) from the Records of GrandRecord (B).
 
+Here NegativeIdentities come on the stage. Artisan ORM provides three static classes with only one Next property:
+* Int64NegativeIdentity
+* Int32NegativeIdentity
+* Int16NegativeIdentity
+
+Using the NegativeIdentities we have ever increasing Ids. That is enough make new objects in graph having unique identities.
+
 Artisan ORM ```cmd.AddTableParam``` extensions use Mappers and those Mappers do the magic in CreateDataRow methods:
 
 ```C#
@@ -138,7 +145,7 @@ public static Object[] CreateDataRow(ChildRecord obj)
 
 ``` 
 
-So after the Mappers do their work, the stored procedure receives the following tables: 
+So after the Mappers do their work, the stored procedure receives the following table parameters: 
 
 @GrandRecords
 
@@ -163,4 +170,145 @@ So after the Mappers do their work, the stored procedure receives the following 
 | -2147483645 | 1           |  (A)Ab |
 | -2147483644 | -2147483647 |  (A)Ba |
 | -2147483643 | -2147483647 |  (A)Bb |
+
+
+In order to update existing and insert new data SQL Server uses the MERGE statement. 
+
+The MERGE statement has the OUTPUT clause. The OUTPUT in MERGE statemen can collect just inserted Ids as well as Ids from the source (parameter) table. 
+
+So the technique "to save all three tables with correct foreign keys" is to collect InsertedId-ParamId pairs from the first table and translate those values for the second. And do the same for the second and third tables.
+
+```SQL
+
+create procedure dbo.SaveGrandRecords
+	@GrandRecords  dbo.GrandRecordTableType  readonly,
+	@Records	   dbo.RecordTableType	   readonly,
+	@ChildRecords  dbo.ChildRecordTableType  readonly
+as
+begin
+	set nocount on;
+
+	declare @GrandRecordIds table (  -- translation table
+		InsertedId int primary key, 
+		ParamId int unique
+	);
+	
+	declare @RecordIds table (       -- translation table
+		InsertedId int primary key, 
+		ParamId int unique, 
+		[Action] nvarchar(10)
+	);
+
+	-- save GrandRecords 
+
+	merge into dbo.GrandRecords as target
+		using 
+		(
+			select Id, Name from @GrandRecords
+		) 
+		as source on source.Id = target.Id
+
+	when matched then
+		update set				
+			Name = source.Name		
+
+	when not matched by target then														 
+		insert ( Name )
+		values ( source.Name )
+
+	output            -- collecting translation ids
+		inserted.Id,
+		source.Id
+	into @GrandRecordIds ( 
+		InsertedId , 
+		ParamId	);
+
+
+	-- save Records 
+
+	merge into dbo.Records as target
+	using 
+	(
+		select
+			Id			 , 
+			GrandRecordId  =  ids.InsertedId,   -- Id translation target
+			Name	
+		from
+			@Records r
+			inner join @GrandRecordIds ids 
+			    on ids.ParamId = r.GrandRecordId -- Id translation source
+	) 
+	as source on source.Id = target.Id
+
+	when matched then
+		update set
+			GrandRecordId  =  source.GrandRecordId, 
+			Name		   =  source.Name	
+
+	when not matched by target then														 
+		insert (	
+			GrandRecordId , 
+			Name		  )
+		values (
+			source.GrandRecordId , 
+			source.Name		  )
+
+	when not matched by source 
+        and target.GrandRecordId in (select InsertedId from @GrandRecordIds) then
+		   delete
+
+	output                 -- collecting translation Ids
+		isnull(inserted.Id, deleted.Id),
+		isnull(source.Id, deleted.Id), 
+		$action
+	into @RecordIds (
+		InsertedId  , 
+		ParamId	 , 
+		[Action]	);
+
+			
+	delete from @RecordIds where [Action] = 'DELETE';
+
+
+	-- save ChildRecords
+
+	merge into dbo.ChildRecords as target
+		using 
+		(
+			select
+				Id		,
+				RecordId  =  ids.InsertedId,    -- Id translation target
+				Name		
+			from
+				@ChildRecords cr
+				inner join @RecordIds ids 
+				    on ids.ParamId = cr.RecordId -- Id translation source
+		) 
+		as source on source.Id = target.Id
+
+	when matched then
+		update set
+			RecordId = source.RecordId , 
+			Name	 = source.Name
+
+	when not matched by target then
+		insert (	
+			RecordId , 
+			Name	 )
+		values (
+			source.RecordId , 
+			source.Name	 )
+		
+	when not matched by source and target.RecordId in (select InsertedId from @RecordIds) then
+		delete;
+end;
+
+```
+See also the full example of [the saving stored procedure](https://github.com/lobodava/artisan-orm/blob/master/Database/5.%20Procedures/GrandRecords/SaveGrandRecords.sql), [the mappers](https://github.com/lobodava/artisan-orm/tree/master/Tests/DAL/GrandRecords/Models) and [the negative identities](https://github.com/lobodava/artisan-orm/blob/master/Artisan.Orm/NegativeIdentity.cs).
+
+
+
+
+
+
 
