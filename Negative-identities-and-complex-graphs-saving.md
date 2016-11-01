@@ -83,14 +83,14 @@ Because our tables in Database are linked by foreign keys GrandRecordId and Reco
 
 What is more, the identities of new objects have to be unique! Otherwise, we can not distinguish the Records of GrandRecord (A) from the Records of GrandRecord (B).
 
-Here NegativeIdentities come on the stage. Artisan ORM provides three static classes with only one Next property:
+Here Negative Identities come on the stage. Artisan ORM provides three static classes with only one Next property:
 * Int64NegativeIdentity
 * Int32NegativeIdentity
 * Int16NegativeIdentity
 
-Using the NegativeIdentities we have ever increasing Ids. That is enough make new objects in graph having unique identities.
+Using the Negative Identities we have ever increasing Ids. That is enough to make new objects in graph having unique identities.
 
-Artisan ORM ```cmd.AddTableParam``` extensions use Mappers and those Mappers do the magic in CreateDataRow methods:
+Artisan ORM ```cmd.AddTableParam``` extensions use Mappers and those Mappers do the magic by the Negative Identities in CreateDataRow methods:
 
 ```C#
 // GrandRecordMapper
