@@ -39,7 +39,7 @@ public void Save(IList<User> users)
     ExecuteCommand(cmd =>
     {
         cmd.UseProcedure("dbo.SaveUsers");
-        cmd.AddTableParam("@Users", users.ToDataTable<User>());
+        cmd.AddTableParam("@Users", users);
     });
 }
 ```
