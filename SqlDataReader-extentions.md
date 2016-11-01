@@ -2,7 +2,7 @@
 
 Word "Read" in extension name means reading of one result set from one ```select```. 
 
-After the reading, a Read extension checks if there is a next result set and, if any, moves the cursor to it calling NextResult() method. This allows to read multiple result sets one by one:
+After the reading, a Read extension checks if there is the next result set and, if any, moves the cursor to it calling NextResult() method. This allows to read multiple result sets one by one:
 
 ```C#
 var grandRecord   = reader.ReadTo<GrandRecord>();
@@ -10,7 +10,7 @@ var records       = reader.ReadToList<Record>();
 var childRecords  = reader.ReadToList<ChildRecord>();
 ```
 
-Every Read extension has optional parameter "Read" parameter ```bool getNextResult = true```, so it is required to stay on the current result set after reading, the call of NextResult() can be cancelled.
+Every Read extension has optional parameter ```bool getNextResult = true```, so if it is required to stay on the current result set after reading, the call of NextResult() can be cancelled.
 
 SqlDataReader extentions for data reading:
 
@@ -69,8 +69,77 @@ end;
 
 ```
 
-
 ###SqlDataReader extensions for getting data
+
+The class SqlDataReader (System.Data.SqlClient) has standard Get methods like: GetInt32, GetBoolean or GetString.
+The Get methods are used to read column values. 
+
+Within Artisan ORM the Get methods are used in Mappers and in manual object reading.
+
+Artisan ORM extends the list of "Get" methods by adding the Nullable versions: GetInt32Nullable, GetBooleanNullable or GetStringNullable, and other usefull methods:
+
+| "Get" extensions |
+|:-----------------|
+|GetBooleanNullable  |
+|GetByteNullable |
+|GetBytesNullable |
+|GetInt32Nullable  |
+|GetInt64Nullable  |
+|GetCharacter   |
+|GetCharacterNullable|
+|GetStringNullable  |
+|GetDateTimeNullable  |
+|GetDateTimeOffsetNullable  |
+|GetTimeSpanNullable  |
+|GetGuidNullable |
+|GetBytesFromRowVersion  |
+|GetInt64FromRowVersion |
+|GetInt64NullableFromRowVersion |
+|GetBase64StringFromRowVersion |
+|GetByteArrayFromString |
+|GetInt16ArrayFromString  |
+|GetInt32ArrayFromString |
+
+Examples:
+
+```C#
+public IList<User> GetUsersWithRoles()
+{
+    return GetByCommand(cmd =>
+    {
+        cmd.UseSql( "select * from dbo.vwUsers; " +
+                    "select UserId, RoleId from dbo.UserRoles;" +
+                    "select Id, Code, Name from dbo.Roles");
+
+        return cmd.GetByReader(reader =>
+        {
+            var users = reader.ReadToList<User>();
+            var userRoles = reader.ReadToList(r => new {UserId = r.GetInt32(0), RoleId = r.GetByte(1)});
+            var roles = reader.ReadAsList<Role>();
+                
+            reader.Close();
+
+            foreach (var user in users)
+            {
+                user.Roles = new List<Role>();
+
+                foreach (var role in roles)
+                    if (userRoles.Any(ur => ur.UserId == user.Id && ur.RoleId == role.Id))
+                        user.Roles.Add(role);
+            }
+
+            return users;
+        });
+    });
+}
+```
+
+
+
+
+
+
+
 
 
 
