@@ -6,5 +6,6 @@
     * [CommandType and CommandText configuration](https://github.com/lobodava/artisan-orm/wiki/CommandType-and-CommandText-configuration)
     * [SqlCommand "AddParam" extensions](https://github.com/lobodava/artisan-orm/wiki/SqlCommand-%22AddParam%22-extensions)
     * [SqlCommand extensions for SqlDataReader execution](https://github.com/lobodava/artisan-orm/wiki/SqlCommand-extensions-for-SqlDataReader-execution)
+* [SqlDataReader extentions](https://github.com/lobodava/artisan-orm/wiki/SqlDataReader-extentions)
 * [Mappers](https://github.com/lobodava/artisan-orm/wiki/Mappers)
 * [User Defined Table Types](https://github.com/lobodava/artisan-orm/wiki/User-Defined-Table-Types)
