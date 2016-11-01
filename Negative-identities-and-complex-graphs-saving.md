@@ -1,9 +1,9 @@
-Let us say we have three class, each with two properties - Id and Name:
+Let us say we have three classes, each with two properties - Id and Name:
 * GrandRecord 
 * Record      
 * ChildRecord
 
-Each GrandRecord has a collection of Records and each Record has a collection of ChildRecord;
+Each GrandRecord has a collection of Records and each Record has a collection of ChildRecords;
 
 And our relational Database has three tables (with columns):
 * GrandRecords (Id, Name)
@@ -18,11 +18,11 @@ Imagine that somewhere on a client UI we've got the following object graph:
                       Id, Name
 GrandRecord           1,  (A)
     Record            |-- 1, (A)A
-        ChildRecord       | 1, (A)Aa
-        ChildRecord       | 0, (A)Ab
+        ChildRecord       |-- 1, (A)Aa
+        ChildRecord       |-- 0, (A)Ab
     Record            |-- 0, (A)B
-        ChildRecord       | 0, (A)Ba
-        ChildRecord       | 0, (A)Bb
+        ChildRecord       |-- 0, (A)Ba
+        ChildRecord       |-- 0, (A)Bb
 GrandRecord           0,  (B)
     Record            |-- 0, (B)A
 ```
@@ -78,5 +78,66 @@ public IList<GrandRecord> SaveGrandRecords(IList<GrandRecord> grandRecords)
     });
 }
 ```
+
+Because our tables in Database are linked by foreign keys GrandRecordId and RecordId, we have somehow to persist that link while converting the object graph into separate tables.
+
+What is more, the identities of new objects have to be unique! Otherwise, we can not distinguish the Records of GrandRecord (A) from the Records of GrandRecord (B).
+
+Artisan ORM ```cmd.AddTableParam``` extensions use Mappers and those Mappers do the magic in CreateDataRow methods:
+
+```C#
+// GrandRecordMapper
+
+public static Object[] CreateDataRow(GrandRecord obj)
+{
+    if (obj.Id == 0) 
+        obj.Id = Int32NegativeIdentity.Next;
+
+    foreach (var record in obj.Records)
+        record.GrandRecordId = obj.Id;
+
+    return new object[]
+    {
+        obj.Id    ,
+        obj.Name
+    };
+}
+
+// RecordMapper
+
+public static Object[] CreateDataRow(Record obj)
+{
+    if (obj.Id == 0) 
+        obj.Id = Int32NegativeIdentity.Next;
+
+    foreach (var childRecord in obj.ChildRecords)
+        childRecord.RecordId = obj.Id;
+
+    return new object[]
+    {
+        obj.Id             ,
+        obj.GrandRecordId  ,
+        obj.Name
+    };
+}
+
+// ChildRecordMapper
+
+public static Object[] CreateDataRow(ChildRecord obj)
+{
+    if (obj.Id == 0) 
+        obj.Id = Int32NegativeIdentity.Next;
+
+    return new object[]
+    {
+        obj.Id        ,
+        obj.RecordId  ,
+        obj.Name
+    };
+}
+
+``` 
+
+
 
 
