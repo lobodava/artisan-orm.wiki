@@ -31,7 +31,7 @@ and Rows as
 ]
 ```
 
-This format is twice more compact than serialization of List<User> and for tabular data is more preferable
+This format is twice more compact than serialization of ```List<User>``` and for tabular data is more preferable.
 
 
 
