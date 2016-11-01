@@ -44,6 +44,8 @@ select Id, Login, Name, Email from dbo.Users;
 
 ###CreateObjectRow
 
+[What is Row?](https://github.com/lobodava/artisan-orm/wiki/What-is-Row%3F)
+
 CreateObjectRow method reads data by SqlDataReader and returns an Object[ ]:
 ```C#
 public static Object[] CreateObjectRow(SqlDataReader dr)
