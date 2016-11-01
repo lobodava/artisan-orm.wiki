@@ -71,15 +71,6 @@ end;
 
 
 ###SqlDataReader extensions for getting data
-* Getting data:
 
 
 
-* [CommandType and CommandText configuration](https://github.com/lobodava/artisan-orm/wiki/CommandType-and-CommandText-configuration)
-
-* [SqlCommand "AddParam" extensions](https://github.com/lobodava/artisan-orm/wiki/SqlCommand-%22AddParam%22-extensions)
-
-* [SqlCommand extensions for SqlDataReader execution](https://github.com/lobodava/artisan-orm/wiki/SqlCommand-extensions-for-SqlDataReader-execution)
-
-See also:
-* [Three methods for SqlCommand initialization](https://github.com/lobodava/artisan-orm/wiki/RepositoryBase-methods-for-SqlCommand-initialization)
