@@ -90,7 +90,7 @@ Here Negative Identities come on the stage. Artisan ORM provides three static cl
 
 Using the Negative Identities we have ever increasing Ids. That is enough to make new objects in graph having unique identities.
 
-Artisan ORM ```cmd.AddTableParam``` extensions use Mappers and those Mappers do the magic by the Negative Identities in CreateDataRow methods:
+Artisan ORM ```cmd.AddTableParam``` extensions use Mappers and those Mappers do the magic with the Negative Identities in CreateDataRow methods:
 
 ```C#
 // GrandRecordMapper
@@ -172,9 +172,9 @@ So after the Mappers do their work, the stored procedure receives the following 
 | -2147483643 | -2147483647 |  (A)Bb |
 
 
-In order to update existing and insert new data SQL Server uses the MERGE statement. 
+In order to update existing, insert new and delete old data, SQL Server uses the MERGE statement. 
 
-The MERGE statement has the OUTPUT clause. The OUTPUT in MERGE statemen can collect just inserted Ids as well as Ids from the source (parameter) table. 
+The MERGE statement has the OUTPUT clause. The OUTPUT in MERGE statement can collect just inserted Ids as well as Ids from the source (parameter) table. 
 
 So the technique "to save all three tables with correct foreign keys" is to collect InsertedId-ParamId pairs from the first table and translate those values for the second. And do the same for the second and third tables.
 
