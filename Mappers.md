@@ -175,4 +175,5 @@ Examples:
 [MapperFor(typeof(User), RequiredMethod.CreateObject, RequiredMethod.BothForDataTable )]
 ```
 
+In that case, should the required method is not found, the MappingManager throws NullReferenceException on the first call of any mapper.
 
