@@ -3,7 +3,7 @@ Let us say we have three classes, each with two properties - Id and Name:
 * Record      
 * ChildRecord
 
-Each GrandRecord has a collection of Records and each Record has a collection of ChildRecords;
+Each GrandRecord has a collection of Records and each Record has a collection of ChildRecords.
 
 And our relational Database has three tables (with columns):
 * GrandRecords (Id, Name)
@@ -304,7 +304,7 @@ begin
 end;
 
 ```
-See also the full example of [the saving stored procedure](https://github.com/lobodava/artisan-orm/blob/master/Database/5.%20Procedures/GrandRecords/SaveGrandRecords.sql), [the mappers](https://github.com/lobodava/artisan-orm/tree/master/Tests/DAL/GrandRecords/Models) and [the negative identities](https://github.com/lobodava/artisan-orm/blob/master/Artisan.Orm/NegativeIdentity.cs).
+See also the full example of [the saving stored procedure](https://github.com/lobodava/artisan-orm/blob/master/Database/5.%20Procedures/GrandRecords/SaveGrandRecords.sql), [mappers](https://github.com/lobodava/artisan-orm/tree/master/Tests/DAL/GrandRecords/Models), [repository](https://github.com/lobodava/artisan-orm/blob/master/Tests/DAL/GrandRecords/Repository.cs)  and [the negative identities](https://github.com/lobodava/artisan-orm/blob/master/Artisan.Orm/NegativeIdentity.cs).
 
 
 
