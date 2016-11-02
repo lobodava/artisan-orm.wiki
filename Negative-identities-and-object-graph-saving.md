@@ -406,7 +406,7 @@ That is why the Negative Identities are ever increasing and start with MinValue.
 See also full examples of:
 * [saving stored procedure](https://github.com/lobodava/artisan-orm/blob/master/Database/5.%20Procedures/GrandRecords/SaveGrandRecords.sql)
 * [mappers](https://github.com/lobodava/artisan-orm/tree/master/Tests/DAL/GrandRecords/Models)
-* [the negative identities](https://github.com/lobodava/artisan-orm/blob/master/Artisan.Orm/NegativeIdentity.cs)
+* [negative identities](https://github.com/lobodava/artisan-orm/blob/master/Artisan.Orm/NegativeIdentity.cs)
 * [repository](https://github.com/lobodava/artisan-orm/blob/master/Tests/DAL/GrandRecords/Repository.cs)
 * [repository tests](https://github.com/lobodava/artisan-orm/blob/master/Tests/GrandRecordRepositoryTest.cs)
 
