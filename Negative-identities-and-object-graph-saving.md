@@ -129,7 +129,7 @@ create type dbo.ChildRecordTableType as table
 );
 ```
 
-Thus a stored procedure for saving the above object graph starts with:
+Thus the stored procedure for saving the above object graph starts with:
 
 ```SQL
 create procedure dbo.SaveGrandRecords
