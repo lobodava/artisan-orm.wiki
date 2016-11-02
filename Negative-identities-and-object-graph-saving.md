@@ -141,7 +141,7 @@ as
 
 And the repository Save method is: 
 ```C#
-public IList<GrandRecord> SaveGrandRecords(IList<GrandRecord> grandRecords)
+public void SaveGrandRecords(IList<GrandRecord> grandRecords)
 {
     var records = grandRecords.SelectMany(gr => gr.Records);
     var childRecords = records.SelectMany(r => r.ChildRecords);
@@ -161,12 +161,14 @@ Because our tables in Database are linked by foreign keys GrandRecordId and Reco
 
 What is more, the identities of new objects have to be unique! Otherwise, we can not distinguish the Records of GrandRecord (A) from the Records of GrandRecord (B).
 
-Here Negative Identities come on the stage. Artisan ORM provides three static classes with only one Next property:
+Here Negative Identities come on the stage. Artisan ORM provides three static classes with only one ```Next``` property:
 * Int64NegativeIdentity
 * Int32NegativeIdentity
 * Int16NegativeIdentity
 
-Using the Negative Identities we have ever increasing Ids. That is enough to make new objects in graph having unique identities.
+The ```Next``` property returns a new sequent negative number on every ```get``` call starting with ```[type].MinValue```.
+
+So the Negative Identities provide ever increasing Ids for new objects in the graph.
 
 Artisan ORM ```cmd.AddTableParam``` extensions use Mappers and those Mappers do the magic with the Negative Identities in CreateDataRow methods:
 
