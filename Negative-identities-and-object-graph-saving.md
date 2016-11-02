@@ -143,8 +143,8 @@ And the repository Save method is:
 ```C#
 public IList<GrandRecord> SaveGrandRecords(IList<GrandRecord> grandRecords)
 {
-    var records = grandRecords.SelectMany(gr => gr.Records).ToList();
-    var childRecords = records.SelectMany(r => r.ChildRecords).ToList();
+    var records = grandRecords.SelectMany(gr => gr.Records);
+    var childRecords = records.SelectMany(r => r.ChildRecords);
 
     ExecuteCommand(cmd =>
     {
