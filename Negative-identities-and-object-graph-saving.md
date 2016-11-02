@@ -408,6 +408,7 @@ See also full examples of:
 * [mappers](https://github.com/lobodava/artisan-orm/tree/master/Tests/DAL/GrandRecords/Models)
 * [repository](https://github.com/lobodava/artisan-orm/blob/master/Tests/DAL/GrandRecords/Repository.cs)  
 * [the negative identities](https://github.com/lobodava/artisan-orm/blob/master/Artisan.Orm/NegativeIdentity.cs)
+* [GrandRecord repository tests](https://github.com/lobodava/artisan-orm/blob/master/Tests/GrandRecordRepositoryTest.cs)
 
 
 
