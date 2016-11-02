@@ -12,6 +12,6 @@
 
 * [User Defined Table Types](https://github.com/lobodava/artisan-orm/wiki/User-Defined-Table-Types)
 
-* [Negative identities and complex graphs saving](https://github.com/lobodava/artisan-orm/wiki/Negative-identities-and-complex-graphs-saving)
+* [Negative identities and object graph saving](https://github.com/lobodava/artisan-orm/wiki/Negative-identities-and-object-graph-saving)
 
 * [Code Generation](https://github.com/lobodava/artisan-orm/wiki/Code-Generation)
