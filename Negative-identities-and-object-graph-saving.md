@@ -1,3 +1,5 @@
+###Object graph from web client
+
 Let's suppose that a web client sends to our web server a graph consisting of three objects:
 * GrandRecord 
 * Record      
@@ -77,7 +79,9 @@ grandRecords: [
 ]
 ```
 
-On the web server in our ASP.NET application that JSON string is deserialized into object graph of three classes:
+###C# object graph classes
+
+On the web server in our ASP.NET application the above JSON string is deserialized into object graph of three classes:
 
 ``` C#
 public class GrandRecord
@@ -104,6 +108,7 @@ public class ChildRecord
 ```
 Note that ```Record.GrandRecordId``` and ```ChildRecord.RecordId``` after deserialization are 0.
 
+###User-defined table types as parameters
 
 Artisan ORM uses the [User Defined Table Types](https://github.com/lobodava/artisan-orm/wiki/User-Defined-Table-Types) to save objects to database. In our case, UDTTs look like this:
 ```SQL
@@ -139,7 +144,9 @@ create procedure dbo.SaveGrandRecords
 as
 ```
 
-And the repository Save method is: 
+###Repository Save method
+
+The repository Save method is: 
 ```C#
 public void SaveGrandRecords(IList<GrandRecord> grandRecords)
 {
@@ -157,11 +164,13 @@ public void SaveGrandRecords(IList<GrandRecord> grandRecords)
 }
 ```
 
-Because our tables in Database are linked by foreign keys GrandRecordId and RecordId, we have somehow to persist that link while converting the object graph into separate table paremeters.
+###Negative Identities
+
+Because our tables in Database are linked by foreign keys GrandRecordId and RecordId, we have somehow to persist that link while converting the object graph into the separate table paremeters.
 
 What is more, the identities of new objects have to be unique! Otherwise, we can not distinguish the Records of GrandRecord (A) from the Records of GrandRecord (B).
 
-Here Negative Identities come on the stage. Artisan ORM provides three static classes with only one ```Next``` property:
+Here Negative Identities come up on stage. Artisan ORM provides three static classes with only ```Next``` property:
 * Int64NegativeIdentity
 * Int32NegativeIdentity
 * Int16NegativeIdentity
@@ -169,6 +178,8 @@ Here Negative Identities come on the stage. Artisan ORM provides three static cl
 The ```Next``` property returns a new sequent negative number on every ```get``` call starting with ```[type].MinValue```.
 
 So the Negative Identities provide ever increasing Ids for new objects in the graph.
+
+###CreateDataRow Mapper methods
 
 Artisan ORM ```cmd.AddTableParam``` extensions use Mappers and those Mappers do the magic with the Negative Identities in CreateDataRow methods:
 
@@ -225,6 +236,8 @@ public static Object[] CreateDataRow(ChildRecord obj)
 
 ``` 
 
+###Data in table parameters
+
 So after the Mappers do their work, the stored procedure receives the following table parameters: 
 
 @GrandRecords
@@ -251,12 +264,14 @@ So after the Mappers do their work, the stored procedure receives the following 
 | -2147483644 | -2147483647 |  (A)Ba |
 | -2147483643 | -2147483647 |  (A)Bb |
 
+###Object graph saving technique 
 
 In order to update existing, insert new and delete old data, SQL Server uses the MERGE statement. 
 
 The MERGE statement has the OUTPUT clause. The OUTPUT in MERGE statement can collect just inserted Ids as well as Ids from the source (parameter) table. 
 
 If a record exists in a table ```inserted.id``` contains the existing Id and MERGE does UPDATE.
+
 If a record does not exist in a table ```inserted.id``` contains the new Id and MERGE does INSERT.  
 
 So the technique "to save all three tables with correct foreign keys" is to collect InsertedId-ParamId pairs from the first table and translate those values for the second. And do the same for the second and third tables.
@@ -390,11 +405,14 @@ end;
 
 ```
 
-**Important notice**:
+###Important notice
+
 ```
-In the MERGE statement the source and the target tables must have clustered indexes on their join columns!
+In the MERGE statement the source and the target tables 
+  MUST have clustered indexes on their join columns!
 This prevents deadlocks and guarantees insertion order.
 ```
+
 The _join columns_ are in ```as source on source.Id = target.Id``` line of MERGE statement.
 
 That is why the User Defined Table Types have ```primary key clustered``` in their definitions.
