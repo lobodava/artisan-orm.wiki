@@ -77,32 +77,32 @@ grandRecords: [
 ]
 ```
 
-On the web server in our ASP.NET application that JSON string is deserialized object graph of three classes:
+On the web server in our ASP.NET application that JSON string is deserialized into object graph of three classes:
 
 ``` C#
 public class GrandRecord
 {
-    public Int32 Id { get; set; }
-    public String Name { get; set; }
-    public IList<Record> Records { get; set; }
+    public  Int32          Id       { get; set; }
+    public  String         Name     { get; set; }
+    public  IList<Record>  Records  { get; set; }
 }
 
 public class Record
 {
-    public Int32 Id { get; set; }
-    public Int32 GrandRecordId { get; set; }		
-    public String Name { get; set; }
-    public IList<ChildRecord> ChildRecords  { get; set; }
+    public  Int32               Id             { get; set; }
+    public  Int32               GrandRecordId  { get; set; }        
+    public  String              Name           { get; set; }
+    public  IList<ChildRecord>  ChildRecords   { get; set; }
 }
 
 public class ChildRecord
 {
-    public Int32 Id { get; set; }
-    public Int32 RecordId { get; set; }
-    public String Name { get; set; }
+    public  Int32   Id        { get; set; }
+    public  Int32   RecordId  { get; set; }
+    public  String  Name      { get; set; }
 }
 ```
-Note that Record.GrandRecordId and Child Record.Record Id after deserialization are 0.
+Note that ```Record.GrandRecordId``` and ```ChildRecord.RecordId``` after deserialization are 0.
 
 
 Artisan ORM uses the [User Defined Table Types](https://github.com/lobodava/artisan-orm/wiki/User-Defined-Table-Types) to save objects to database. In our case, UDTTs look like this:
