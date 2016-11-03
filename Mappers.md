@@ -179,3 +179,7 @@ Examples:
 
 In that case, should the required method is not found, the MappingManager throws NullReferenceException on the first call of any mapper.
 
+***
+
+See also:
+* [Code Generation](https://github.com/lobodava/artisan-orm/wiki/Code-Generation)
