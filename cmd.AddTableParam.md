@@ -1,7 +1,7 @@
 `cmd.AddTableParam` is SqlCommand extension method which:
 * takes `IEnumarable<T>` collection as parameter,
 * creates ADO.NET DataTable,
-* populates the DataTable with data form the collection,
+* populates the DataTable with data from the collection,
 * creates SqlParemeter with SqlDbType.Structured type,
 * add this parameter to the calling command. 
 
