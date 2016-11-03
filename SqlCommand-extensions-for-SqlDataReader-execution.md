@@ -5,8 +5,8 @@ Artisan ORM provides the following SqlCommand extensions which can be used withi
     * [cmd.ReadTo&lt;T&gt;()](https://github.com/lobodava/artisan-orm/wiki/cmd.ReadTo)
     * [cmd.ReadToList&lt;T&gt;()](https://github.com/lobodava/artisan-orm/wiki/cmd.ReadToList)
     * [cmd.ReadToArray&lt;T&gt;()](https://github.com/lobodava/artisan-orm/wiki/cmd.ReadToArray)
-    * cmd.ReadToRow()
-    * cmd.ReadToRows()
+    * cmd.ReadToRow<T>()
+    * cmd.ReadToRows<T>()
 
 * Single Result extensions which use the Reflection:
     * cmd.ReadAs&lt;T&gt;()
