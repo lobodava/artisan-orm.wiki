@@ -47,7 +47,7 @@ Pros of Rows:
 * more comact format
 * less traffic 
 * quicker loading
-* in Javascript arrays work [faster](https://jsperf.com/performance-of-array-vs-object/3) than objets, of course it's disputable, but it's true :)
+* in Javascript arrays work [faster](https://jsperf.com/performance-of-array-vs-object/3) than objects, of course it's disputable, but it's true :)
 
 Cons:
 * you have to remember the position of the desired value
