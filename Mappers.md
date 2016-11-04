@@ -1,6 +1,6 @@
 Mappers in Artisan ORM are static classes decorated with ```MapperFor``` attribute.
 
-Here is the mapper for ```User``` type.
+Here is the mapper for ```User``` type:
 ```C#
 [MapperFor(typeof(User)]
 public static class UserMapper   -- Name of class does not matter
@@ -10,15 +10,15 @@ public static class UserMapper   -- Name of class does not matter
 Mapper methods work for two directions and each may have two static methods with reserved names:
 
 * DataToObject direction &#8212; is to read data by SqlDataReader and return an object or row:
-    * CreateObject
-    * CreateObjectRow
+    * `CreateObject`
+    * `CreateObjectRow`
 * ObjectToData direction &#8212; is to read an object and create DataTable to pass it as a parameter to a stored procedure:  
-    * CreateDataTable
-    * CreateDataRow 
+    * `CreateDataTable`
+    * `CreateDataRow` 
 
 ###CreateObject 
 
-CreateObject method reads data by SqlDataReader and returns an object of ```MapperFor``` type:
+`CreateObject` method reads data by SqlDataReader and returns an object of ```MapperFor``` type:
 
 ```C#
 public static User CreateObject(SqlDataReader dr)
@@ -34,7 +34,7 @@ public static User CreateObject(SqlDataReader dr)
 }
 ```
 
-The order and quantity of columns correspond to ```select``` statement:
+The order and quantity of columns correspond to `select` statement:
 
 ```SQL
 select Id, Login, Name, Email from dbo.Users;
@@ -44,7 +44,8 @@ select Id, Login, Name, Email from dbo.Users;
 
 [What is Row?](https://github.com/lobodava/artisan-orm/wiki/What-is-Row%3F)
 
-CreateObjectRow method reads data by SqlDataReader and returns an Object[ ]:
+`CreateObjectRow` method reads data by SqlDataReader and returns an `Object[]`:
+
 ```C#
 public static Object[] CreateObjectRow(SqlDataReader dr)
 {
@@ -61,7 +62,7 @@ public static Object[] CreateObjectRow(SqlDataReader dr)
 
 ###CreateDataTable
 
-CreateDataTable method creates DataTable which corresponds User Define Table Type:
+`CreateDataTable` method creates DataTable which corresponds User Define Table Type:
 
 ```C#
 
@@ -91,7 +92,7 @@ create type dbo.UserTableType as table
 ```
 
 ###CreateDataRow
-CreateDataRow method creates `Object[]` where items correspond to columns in DataTable by quantity and order:
+`CreateDataRow` method creates `Object[]` where items correspond to columns in DataTable by quantity and order:
 
 ```C#
 public static Object[] CreateDataRow(User obj)
