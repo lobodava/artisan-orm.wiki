@@ -1,6 +1,3 @@
-
-###RequiredMethod
-
 The MappingManager looks for the methods by theirs names: CreateObject, CreateObjectRow, CreateDataTable and CreateDataRow. It is not necessary to include all four reserved methods. If the object is "read only", a Mapper for it may have CreateObject method only.
 
 Because of Mappers are static and the only link to the target class is the MapperFor attribute, the compiller does not throws any errors if it does not find a method with the reserved name.
