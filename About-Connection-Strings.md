@@ -106,7 +106,7 @@ The priority of formats for the search:
 
 ***
 
-**Note**: author is aware of [*.config file transformation](https://msdn.microsoft.com/en-us/library/dd465318(v=vs.100).aspx) 
+**Note**: yes, author is aware of [*.config file transformation](https://msdn.microsoft.com/en-us/library/dd465318(v=vs.100).aspx) 
 
 
 
