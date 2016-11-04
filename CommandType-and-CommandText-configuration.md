@@ -17,7 +17,12 @@
 
     ```C# 
     cmd.UseSql("select * from vwUsers");
+
+    -- or
+
+    cmd.UseSql("select * from vwUsers where Id = @Id");
     ```
+
 
     What it does inside:
     ```
@@ -30,6 +35,10 @@
 
 ***
 
-[**Read More &rArr;**](https://github.com/lobodava/artisan-orm/wiki/SqlCommand-%22AddParam%22-extensions)
+See also:
+
+* [SqlCommand "AddParam" extensions](https://github.com/lobodava/artisan-orm/wiki/SqlCommand-%22AddParam%22-extensions)
+
+
 
 
