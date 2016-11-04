@@ -64,5 +64,5 @@ If to omit the list of column names, then the columns will be created based on t
 See also:
 
 * [cmd.AddTableParam for Ids](https://github.com/lobodava/artisan-orm/wiki/cmd.AddTableParam-for-Ids)
-
+* [cmd.AddTableRowParam](https://github.com/lobodava/artisan-orm/wiki/cmd.AddTableRowParam)
 
