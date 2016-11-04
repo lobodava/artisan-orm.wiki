@@ -19,7 +19,6 @@ SqlDataReader extentions for data reading:
     * reader.ReadToList<T>
     * reader.ReadToArray<T>
     * reader.ReadToDictionary<T1,T2>
-    * reader.Read(Action<SqlDataReader>)
 
 * Extensions which use the Reflection:
     * reader.ReadAs<T>
