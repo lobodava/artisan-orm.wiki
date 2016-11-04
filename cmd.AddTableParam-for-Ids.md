@@ -1,0 +1,52 @@
+Sometimes it is necessary to pass to a stored procedure a list of identifiers.
+
+Artisan ORM provides overloads for cmd.AddTableParam method than can create such Id-tables for `Byte`, `Int16` and `Int32` types:
+
+```C#
+public static void AddTableParam(this SqlCommand cmd, string parameterName, IEnumerable<byte> ids)
+
+public static void AddTableParam(this SqlCommand cmd, string parameterName, IEnumerable<short> ids)
+
+public static void AddTableParam(this SqlCommand cmd, string parameterName, IEnumerable<int> ids)
+```
+
+If you intend to use these overloads, make sure that the following User Defined Table Types are created in database:
+
+```SQL
+create type dbo.TinyIntIdTableType as table
+(
+	Id tinyint not null primary key clustered
+);
+
+GO
+
+create type dbo.SmallIntIdTableType as table
+(
+	Id smallint not null primary key clustered
+);
+
+GO
+
+create type dbo.IntIdTableType as table
+(
+	Id int not null primary key clustered
+);
+```
+
+Then you can add table valued parameters in your stored procedures like this:
+
+```SQL
+create procedure dbo.SaveUser
+    @User    dbo.UserTableType	     readonly,
+    @RoleIds dbo.TinyIntIdTableType  readonly
+as
+
+-- or
+
+create procedure dbo.DeleteUsers
+    @UserIds dbo.IntIdTableType	     readonly
+as
+```
+
+
+
