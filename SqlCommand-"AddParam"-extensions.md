@@ -31,6 +31,6 @@ Below is the table of the corresponding types in C# and SQL Server, and "AddPara
 | Byte[8]         | binary(8)              | AddRowVersionParam()                 |
 | String          | binary(8)              | AddRowVersionFromBase64StringParam() |
 | Int64           | binary(8)              | AddRowVersionFromInt64Param()        |
-| DataTable       | [UDTT](https://github.com/lobodava/artisan-orm/wiki/User-Defined-Table-Types)| [AddTableParam()](https://github.com/lobodava/artisan-orm/wiki/cmd.AddTableParam) |
+| IEnumerable&lt;T&gt;<br/>DataTable| [UDTT](https://github.com/lobodava/artisan-orm/wiki/User-Defined-Table-Types)| [AddTableParam()](https://github.com/lobodava/artisan-orm/wiki/cmd.AddTableParam) |
 
 See examples of the "AddParam" extensions in [SqlParemeterTest.cs](https://github.com/lobodava/artisan-orm/blob/master/Tests/SqlParemeterTest.cs) file and associated [Stored Procedures](https://github.com/lobodava/artisan-orm/tree/master/Database/5.%20Procedures/SqlParameters).
