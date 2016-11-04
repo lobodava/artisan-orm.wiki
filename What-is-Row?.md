@@ -1,8 +1,8 @@
-In Artisan ORM 
+In Artisan ORM
 * Row is ```Object[]```
 * Rows is ```List<object[]>```
 
-Thus the `CreateObjectRow` method of Mapper returns array of values
+Thus the `CreateObjectRow` method of Mapper returns array of values:
 
 ```C#
 public static Object[] CreateObjectRow(SqlDataReader dr)
@@ -50,7 +50,7 @@ Pros of Rows:
 * in Javascript arrays work [faster](https://jsperf.com/performance-of-array-vs-object/3) than objects, of course it's disputable, but it's true :)
 
 Cons:
-* you have to remember the position of the desired value
+* you have to remember the position of the desired values
 * _magic numbers_ in code
 
 
