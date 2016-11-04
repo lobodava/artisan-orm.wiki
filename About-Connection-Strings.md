@@ -30,8 +30,6 @@ public class Repository: RepositoryBase
 </configuration> 
 ```
 
-
-
 If to pass the `connection string` to the RepositoryBase constructor, then this `connection string` will be used:
 
  ```C#
@@ -44,11 +42,11 @@ public class Repository: RepositoryBase
 
 ###Team development
 
-When a project is developing by a team, each of developers can have its own SQL Server and database on local machine, so the 'connection strings' may differ.  
+When a project is developing by a team, each of developers can have its own SQL Server and database on local machine, so the `connection strings` may differ.  
 
 For that case Artisan.ORM provides a way to read a 'connection string' for a specific machine name. 
 
-Thus if the *.config file will contain several connection strings, Artisan.ORM will be looking for the names wich starts with machine name returned from `Environment.MachineName` in format `{MachineName}{ConnectionStringName}`:
+Thus if the `*.config` file contains several `connection strings`, Artisan.ORM will be looking for the names wich starts with machine name returned from `Environment.MachineName` in format `{MachineName}.{ConnectionStringName}`:
 
 ```xml
 <configuration>
@@ -67,9 +65,48 @@ Thus if the *.config file will contain several connection strings, Artisan.ORM w
 </configuration> 
 ```
 
-If the 'connection string name' in format `{MachineName}{ConnectionStringName}` is not found, the `{ConnectionStringName}` will be taken.
+If the `connection string name` in format `{MachineName}{ConnectionStringName}` is not found, the `{ConnectionStringName}` will be taken.
 
-**One more option**, is to add 'connection string' dependence of [Active Solution Configuration](https://blogs.msdn.microsoft.com/aaronhallberg/2007/06/25/solution-configurations/)
+**One more option**, is to add `connection string` dependence of [Active Solution Configuration](https://blogs.msdn.microsoft.com/aaronhallberg/2007/06/25/solution-configurations/).
+
+If to add `connection string name` in format `{MachineName}.{Configuration}.{ConnectionStringName}` or `{Configuration}.{ConnectionStringName}` and add the following code in your repository class:
+
+```C#
+#if DEBUG
+    public Repository () : base ("AnotherConnection", "Debug") {}
+#else
+    public Repository () : base ("AnotherConnection", "Release") {}
+#endif
+```
+
+Then `connection string names` can be extended:
+
+```xml
+<configuration>
+  <connectionStrings>
+
+    <add name="POTTER-PC.Debug.DatabaseConnection" 
+      connectionString="Data Source=.\POTTER-SQL;Initial Catalog=Artisan-Debug;Integrated Security=True" />
+
+    <add name="Debug.DatabaseConnection" 
+      connectionString="Data Source=.\SQLEXPRESS;Initial Catalog=Artisan-Debug;Integrated Security=True" />    
+
+    <add name="DatabaseConnection" 
+      connectionString="Data Source=.\SQLEXPRESS;Initial Catalog=Artisan;Integrated Security=True" />
+
+  </connectionStrings>
+</configuration> 
+```
+
+The priority of formats for the search:
+* `{MachineName}.{Configuration}.{ConnectionStringName}`
+* `{MachineName}.{ConnectionStringName}`
+* `{Configuration}.{ConnectionStringName}`
+* `{ConnectionStringName}`
+
+***
+
+**Note**: author is aware of [*.config file transformation](https://msdn.microsoft.com/en-us/library/dd465318(v=vs.100).aspx) 
 
 
 
