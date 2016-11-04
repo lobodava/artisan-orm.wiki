@@ -2,7 +2,7 @@ In Artisan ORM
 * Row is ```Object[]```
 * Rows is ```List<object[]>```
 
-So the CreateObjectRow method of Mapper returns array of values
+Thus the `CreateObjectRow` method of Mapper returns array of values
 
 ```C#
 public static Object[] CreateObjectRow(SqlDataReader dr)
@@ -18,20 +18,40 @@ public static Object[] CreateObjectRow(SqlDataReader dr)
 }
 ```
 
-Newtonsoft Json.NET library correctly serializes Row as
+[Newtonsoft Json.NET](http://www.newtonsoft.com/json) library correctly serializes Row as:
 ```
 [ 1, 'smith', 'James Smith', 'jsmith@mail.com']
 ```
-and Rows as 
+and Rows as:
  ```
 [
-  [ 1, 'smith' , 'James Smith'  , 'james.smith@mail.com'  ],
-  [ 2, 'marsha', 'Marsha Tailor', 'marsha.tailor@mail.com'],
-  [ 3, 'ben'   , 'Ben Potter'   , 'ben.potter@mail.com'   ]
+    [ 1, "smith" , "James Smith"  , "james.smith@mail.com"  ],
+    [ 2, "marsha", "Marsha Tailor", "marsha.tailor@mail.com"],
+    [ 3, "ben"   , "Ben Potter"   , "ben.potter@mail.com"   ]
 ]
 ```
 
-This format is twice more compact than serialization of ```List<User>``` and for tabular data is more preferable.
+`Rows` format is almost twice more compact than full serialization of `List<User>` where names of properties has to be repeated for each object:
+```
+[
+    {"Id":1 , "Login":"smith"  , "Name":"James Smith"   ,"Email":"james.smith@mail.com"   },
+    {"Id":2 , "Login":"marsha" , "Name":"Marsha Tailor" ,"Email":"marsha.tailor@mail.com" },
+    {"Id":3 , "Login":"ben"    , "Name":"Ben Potter"    ,"Email":"ben.potter@mail.com"    },
+]
+```
+
+Especially the `Rows` format is good for big tabular data.
+
+Pros of Rows:
+
+* more comact format
+* less traffic 
+* quicker loading
+* in Javascript arrays work [faster](https://jsperf.com/performance-of-array-vs-object/3) than objets, of course it's disputable, but it's true :)
+
+Cons:
+* you have to remember the position of the desired value
+* _magic numbers_ in code
 
 
 
