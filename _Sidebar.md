@@ -17,4 +17,5 @@
     * [RequiredMethod for MapperFor Attribute](https://github.com/lobodava/artisan-orm/wiki/RequiredMethod-for-MapperFor-Attribute)
 * [User Defined Table Types](https://github.com/lobodava/artisan-orm/wiki/User-Defined-Table-Types)
 * [Negative identities and object graph saving](https://github.com/lobodava/artisan-orm/wiki/Negative-identities-and-object-graph-saving)
+* [Data Validation in Stored Procedure](https://github.com/lobodava/artisan-orm/wiki/Data-Validation-in-Stored-Procedure)
 * [Code Generation](https://github.com/lobodava/artisan-orm/wiki/Code-Generation)
