@@ -61,3 +61,5 @@ public void CheckRuleForUser(Int32 userId)
     });
 }   
 ```
+
+If to omit `tran.Commit();` at the end, then the transaction will be rolled back - that is good for testing of methods which change the data. 
