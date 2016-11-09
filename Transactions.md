@@ -1,0 +1,63 @@
+For the cases when it's necessary to lift up a transaction from database to application level, Artisan ORM provides the RepositoryBase method `BeginTransaction`. 
+
+```C#
+public void BeginTransaction(Action<SqlTransaction> action)
+
+public void BeginTransaction(IsolationLevel isolationLevel, Action<SqlTransaction> action)
+```
+
+This method:
+
+* opens the connection, that is created in RepositoryBase constructor;
+* begins SqlTransaction and passes it as an argument to `Action<SqlTransaction>` parameter;
+* begins `try catch finaly' block:
+    * in `try ' part runs `Action<SqlTransaction>` parameter,
+    * in `catch' part rollbacks the transaction,
+    * in `final' part closes the connection and disposes the transaction.
+
+If the repository class of the executing method is inherited from the RepositoryBase, then `GetByCommand` and `ExecuteCommand` methods bind the commands to the started transaction. 
+
+
+Example:
+```C#
+public void CheckRuleForUser(Int32 userId)
+{
+    // begin transaction with RepeatableRead isolation level
+  
+    BeginTransaction(IsolationLevel.RepeatableRead, tran =>
+    {
+        // read user by userId
+
+        var user = GetByCommand(cmd =>
+        {
+            cmd.UseProcedure("dbo.GetUserById");
+            cmd.AddIntParam("@Id", userId);
+
+            return cmd.ReadTo<User>();
+        });
+
+        // change the user in accordance with some rules
+
+        if (Array.IndexOf(user.RoleIds, 2) > -1 && Array.IndexOf(user.RoleIds, 3) == -1)
+        {
+            var newRoleIds = user.RoleIds.ToList();
+            newRoleIds.Add(3);
+            user.RoleIds = newRoleIds.ToArray();
+        }
+             
+        // save the user
+   
+        ExecuteCommand(cmd =>
+        {
+            cmd.UseProcedure("dbo.SaveUser");
+
+            cmd.AddTableRowParam("@User", user);
+            cmd.AddTableParam("@RoleIds", user.RoleIds);
+        });
+
+        // commit transaction
+        
+        tran.Commit();
+    });
+}   
+```
