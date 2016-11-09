@@ -1,4 +1,4 @@
-For the cases when it's necessary to lift up a transaction from database to application level, Artisan ORM provides the RepositoryBase method `BeginTransaction`. 
+For the cases when it's necessary to lift up a transaction from database to application level, Artisan ORM provides the RepositoryBase method `BeginTransaction`:
 
 ```C#
 public void BeginTransaction(Action<SqlTransaction> action)
@@ -11,9 +11,9 @@ This method:
 * opens the connection, that is created in RepositoryBase constructor;
 * begins SqlTransaction and passes it as an argument to `Action<SqlTransaction>` parameter;
 * begins `try catch finaly' block:
-    * in `try ' part runs `Action<SqlTransaction>` parameter,
-    * in `catch' part rollbacks the transaction,
-    * in `final' part closes the connection and disposes the transaction.
+    * in `try` part runs `Action<SqlTransaction>` parameter,
+    * in `catch` part rollbacks the transaction,
+    * in `final` part closes the connection and disposes the transaction.
 
 If the repository class of the executing method is inherited from the RepositoryBase, then `GetByCommand` and `ExecuteCommand` methods bind the commands to the started transaction. 
 
