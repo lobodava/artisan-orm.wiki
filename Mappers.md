@@ -3,22 +3,22 @@ Mappers in Artisan ORM are static classes decorated with ```MapperFor``` attribu
 Here is the mapper for ```User``` type:
 ```C#
 [MapperFor(typeof(User)]
-public static class UserMapper   -- Name of class does not matter
+public static class UserMapper   -- Name of a class does not matter
 {
 ```
 
 Mapper methods work for two directions and each may have two static methods with reserved names:
 
-* DataToObject direction &#8212; is to read data by SqlDataReader and return an object or row:
+* DataToObject direction &#8212; is to read data by SqlDataReader and return an object of `MapperFor` type or an `ObjectRow`:
     * `CreateObject`
     * `CreateObjectRow`
-* ObjectToData direction &#8212; is to read an object and create DataTable to pass it as a parameter to a stored procedure:  
+* ObjectToData direction &#8212; is to create DataTable and populate it with an object data (for further passing it as a parameter to a stored procedure):  
     * `CreateDataTable`
     * `CreateDataRow` 
 
 ###CreateObject 
 
-`CreateObject` method reads data by SqlDataReader and returns an object of ```MapperFor``` type:
+`CreateObject` method reads data by `SqlDataReader` and returns an object of `MapperFor` type:
 
 ```C#
 public static User CreateObject(SqlDataReader dr)
@@ -34,7 +34,7 @@ public static User CreateObject(SqlDataReader dr)
 }
 ```
 
-The order and quantity of columns correspond to `select` statement:
+The order and quantity of columns correspond to the `select` statement:
 
 ```SQL
 select Id, Login, Name, Email from dbo.Users;
@@ -42,15 +42,15 @@ select Id, Login, Name, Email from dbo.Users;
 
 ###CreateObjectRow
 
-[What is Row?](https://github.com/lobodava/artisan-orm/wiki/What-is-Row%3F)
+[What is ObjectRow?](https://github.com/lobodava/artisan-orm/wiki/What-is-ObjectRow%3F)
 
-`CreateObjectRow` method reads data by SqlDataReader and returns an `Object[]`:
+`CreateObjectRow` method reads data by `SqlDataReader` and returns an `ObjectRow`:
 
 ```C#
-public static Object[] CreateObjectRow(SqlDataReader dr)
+public static ObjectRow CreateObjectRow(SqlDataReader dr)
 {
     var i = 0;
-    return new Object[]
+    return new ObjectRow(4)
     {
         /* 0 - Id    = */  dr.GetInt32(i++)  ,
         /* 1 - Login = */  dr.GetString(i++) ,
@@ -62,7 +62,7 @@ public static Object[] CreateObjectRow(SqlDataReader dr)
 
 ###CreateDataTable
 
-`CreateDataTable` method creates DataTable which corresponds User Define Table Type:
+`CreateDataTable` method creates `DataTable` which corresponds to a user-defined table type already existing in a database by quantity, type and order:
 
 ```C#
 
@@ -79,7 +79,7 @@ public static DataTable CreateDataTable()
 }
 ```
 
-Corresponding User Define Table Type:
+The corresponding user-defined table type:
 
 ```SQL
 create type dbo.UserTableType as table
@@ -92,7 +92,7 @@ create type dbo.UserTableType as table
 ```
 
 ###CreateDataRow
-`CreateDataRow` method creates `Object[]` where items correspond to columns in DataTable by quantity and order:
+`CreateDataRow` method creates `Object[]` where items correspond to columns in `DataTable` by quantity and order:
 
 ```C#
 public static Object[] CreateDataRow(User obj)
