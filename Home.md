@@ -17,7 +17,7 @@
 * [SqlDataReader extentions](https://github.com/lobodava/artisan-orm/wiki/SqlDataReader-extentions)
 
 * [Mappers](https://github.com/lobodava/artisan-orm/wiki/Mappers)
-    * [What is Row?](https://github.com/lobodava/artisan-orm/wiki/What-is-Row%3F)
+    * [What is ObjectRow?](https://github.com/lobodava/artisan-orm/wiki/What-is-ObjectRow%3F)
     * [What the Mappers are for?](https://github.com/lobodava/artisan-orm/wiki/What-the-Mappers-are-for%3F)
     * [RequiredMethod for MapperFor Attribute](https://github.com/lobodava/artisan-orm/wiki/RequiredMethod-for-MapperFor-Attribute)
 
