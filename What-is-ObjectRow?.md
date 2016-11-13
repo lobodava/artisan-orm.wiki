@@ -43,7 +43,7 @@ and `ObjectRows` as:
 ]
 ```
 
-`ObjectRows` serialized format is almost twice more compact than full serialization of `List<User>` where names of properties has to be repeated for each object:
+The `ObjectRows` serialized format is almost twice more compact than full serialization of `List<User>` where names of properties has to be repeated for each object:
 ```
 [
     {"Id":1 , "Login":"smith"  , "Name":"James Smith"   ,"Email":"james.smith@mail.com"   },
