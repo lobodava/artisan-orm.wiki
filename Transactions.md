@@ -63,3 +63,59 @@ public void CheckRuleForUser(Int32 userId)
 ```
 
 If to omit `tran.Commit();` at the end, then the transaction will be rolled back - that is good for testing of methods which change the data. 
+
+### Transaction in Stored Procedures
+
+In order to allow an application transaction, a stored procedure should have a check for the outer transaction.
+
+For example:
+
+```sql
+create procedure dbo.SaveUser
+    ...
+as
+begin
+    
+    declare @StartTranCount int;
+
+    begin try
+        set @StartTranCount = @@trancount;
+
+        -- Begin transaction only when there is no outer transaction
+
+        if @StartTranCount = 0 begin transaction;
+
+
+        begin -- save Users 
+            ...
+        end; 
+
+
+        begin -- save UserRoles
+            ...
+        end;
+
+        -- Commit transaction only when there is no outer transaction
+
+        if @StartTranCount = 0 commit transaction;
+
+    end try
+    begin catch
+
+        -- Rollback transaction only when there is no outer transaction
+
+        if xact_state() <> 0 and @StartTranCount = 0 rollback transaction;
+        
+        declare @ErrorMessage nvarchar(4000) = dbo.GetErrorMessage();
+        raiserror (@ErrorMessage, 16, 1);
+        return;
+    end catch;
+
+end;
+```
+
+
+
+  
+
+
