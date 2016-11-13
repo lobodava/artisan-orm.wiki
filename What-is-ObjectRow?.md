@@ -18,7 +18,7 @@ public static ObjectRow CreateObjectRow(SqlDataReader dr)
 }
 ```
 
-The following extension methods return `ObjectRow` and `ObjectRows`:
+The following extension methods return `ObjectRow` or `ObjectRows`:
 * `ReadToObjectRow<T>`, 
 * `ReadToObjectRows<T>`, 
 * `ReadAsObjectRow`, 
