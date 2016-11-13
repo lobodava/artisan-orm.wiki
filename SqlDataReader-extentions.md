@@ -14,18 +14,22 @@ Every Read extension has optional parameter ```bool getNextResult = true```, so 
 
 SqlDataReader extentions for data reading:
 
-* Extensions which use the [Mappers](https://github.com/lobodava/artisan-orm/wiki/Mappers):
-    * reader.ReadTo<T>
-    * reader.ReadToList<T>
-    * reader.ReadToArray<T>
-    * reader.ReadToDictionary<T1,T2>
+* `To` extensions which use the [Mappers](https://github.com/lobodava/artisan-orm/wiki/Mappers):
+    * `reader.ReadTo<T>`
+    * `reader.ReadToList<T>`
+    * `reader.ReadToArray<T>`
+    * `reader.ReadToObjectRow<T>`
+    * `reader.ReadToObjectRows<T>`
+    * `reader.ReadToDictionary<TKey,TValue>`
 
-* Extensions which use the Reflection:
-    * reader.ReadAs<T>
-    * reader.ReadAsList<T>
-    * reader.ReadAsArray<T>
+* `As` extensions which use the auto mapping:
+    * `reader.ReadAs<T>`
+    * `reader.ReadAsList<T>`
+    * `reader.ReadAsArray<T>`
+    * `reader.ReadAsObjectRow<T>`
+    * `reader.ReadAsObjectRows<T>`
 
-* Extension for reading data within action paremeter:
+* Extension for reading data within action parameter:
     * reader.Read(Action<SqlDataReader>)
 
 Example:
@@ -48,7 +52,7 @@ public User GetById(int id)
 }
 ```
 
-Where the stored procedure ```dbo.GetUserById``` looks like:
+Where the stored procedure `dbo.GetUserById` looks like this:
 
 ```SQL
 create procedure dbo.GetUserById
@@ -70,20 +74,25 @@ end;
 
 ###SqlDataReader extensions for getting data
 
-The class SqlDataReader (System.Data.SqlClient) has standard Get methods like: GetInt32, GetBoolean or GetString.
-The Get methods are used to read column values. 
+The class 'SqlDataReader' (of `System.Data.SqlClient` namespace) has standard `Get` methods like: `GetInt32`, `GetBoolean` or `GetString`.
+The `Get` methods are used to read column values. 
 
-Within Artisan ORM the Get methods are used in Mappers and in manual object reading.
+Within Artisan ORM the Get methods are used in Mappers and in manual object properties reading.
 
-Artisan ORM extends the list of "Get" methods by adding the Nullable versions: GetInt32Nullable, GetBooleanNullable or GetStringNullable, and other usefull methods:
+Artisan ORM extends the list of `Get` methods by adding the `Nullable` versions: `GetInt32Nullable`, `GetBooleanNullable` or `GetStringNullable`, and other useful methods:
 
 | "Get" extensions |
 |:-----------------|
 |GetBooleanNullable  |
 |GetByteNullable |
-|GetBytesNullable |
+|GetBytesNullable|
+|GetInt16Nullable|
 |GetInt32Nullable  |
 |GetInt64Nullable  |
+|GetFloatNullable|
+|GetDoubleNullable|
+|GetBigDecimal|
+|GetBigDecimalNullable|
 |GetCharacter   |
 |GetCharacterNullable|
 |GetStringNullable  |
@@ -91,9 +100,11 @@ Artisan ORM extends the list of "Get" methods by adding the Nullable versions: G
 |GetDateTimeOffsetNullable  |
 |GetTimeSpanNullable  |
 |GetGuidNullable |
+|GetGuidFromString|
+|GetGuidFromStringNullable|
 |GetBytesFromRowVersion  |
 |GetInt64FromRowVersion |
-|GetInt64NullableFromRowVersion |
+|GetInt64FromRowVersionNullable |
 |GetBase64StringFromRowVersion |
 |GetByteArrayFromString |
 |GetInt16ArrayFromString  |
