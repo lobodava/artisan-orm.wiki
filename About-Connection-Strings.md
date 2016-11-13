@@ -1,8 +1,8 @@
-RepositoryBase, when is instantiated, looks for a `connection string` by the `connection string name`.
+`RepositoryBase`, when is instantiated, looks for a `connection string` by the `connection string name`.
 
-RepositoryBase has overloaded constructors. 
+`RepositoryBase` has overloaded constructors. 
 
-If RepositoryBase is created without paremeters, than it looks for a `connection string` in Web.config (or App.config) file by default name `"DatabaseConnection"`:
+If `RepositoryBase` is created without paremeters, than it looks for a `connection string` in Web.config (or App.config) file by default name `"DatabaseConnection"`:
 
 ```xml
 <configuration>
@@ -30,7 +30,7 @@ public class Repository: RepositoryBase
 </configuration> 
 ```
 
-If to pass the `connection string` to the RepositoryBase constructor, then this `connection string` will be used:
+If to pass the `connection string` to the `RepositoryBase` constructor, then this `connection string` will be used:
 
  ```C#
 public class Repository: RepositoryBase
@@ -42,7 +42,7 @@ public class Repository: RepositoryBase
 
 ###Team development
 
-When a project is developing by a team, each of developers can have its own SQL Server and database on local machine, so the `connection strings` may differ.  
+When a project is being developed by a team, each of developers can have its own SQL Server and database on local machine, so the `connection strings` may differ.  
 
 For that case Artisan.ORM provides a way to read a 'connection string' for a specific machine name. 
 
@@ -106,7 +106,7 @@ The priority of formats for the search:
 
 ***
 
-**Note**: yes, author is aware of [*.config file transformation](https://msdn.microsoft.com/en-us/library/dd465318(v=vs.100).aspx) 
+**Note**: yes, author is aware of [*.config file transformation](https://msdn.microsoft.com/en-us/library/dd465318(v=vs.100).aspx), but in some cases [it does not work locally](http://stackoverflow.com/questions/19301002/applying-web-config-transformations-locally).
 
 
 
