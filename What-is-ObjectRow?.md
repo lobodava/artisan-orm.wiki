@@ -2,7 +2,7 @@ In Artisan ORM
 * `ObjectRow` is `List<object>`
 * `ObjectRows` is `List<ObjectRow>`
 
-Thus the `CreateObjectRow` method of Mapper returns an `ObjectRow`:
+The `CreateObjectRow` method of Mapper returns an `ObjectRow`:
 
 ```C#
 public static ObjectRow CreateObjectRow(SqlDataReader dr)
