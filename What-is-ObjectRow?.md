@@ -54,7 +54,7 @@ and `ObjectRows` as:
 
 Especially the `ObjectRows` format is good for big tabular data.
 
-Pros of Rows:
+Pros of `ObjectRow` and `ObjectRows`:
 
 * more compact format,
 * less traffic, 
