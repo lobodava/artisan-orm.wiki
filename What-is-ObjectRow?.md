@@ -1,4 +1,4 @@
-In Artisan ORM
+In Artisan ORM:
 * `ObjectRow` is `List<object>`
 * `ObjectRows` is `List<ObjectRow>`
 
@@ -24,9 +24,9 @@ The following extension methods return `ObjectRow` or `ObjectRows`:
 * `ReadAsObjectRow`, 
 * `ReadAsObjectRows`.
 
-`To` methods use `CreateObjectRow' of the Mappers and require a type parameter `<T>`. 
+`To` methods use `CreateObjectRow` of the Mappers and require a type parameter `<T>`. 
 
-`As` methods do not use Mappers and read `ObjectRow` and `ObjectRows` for all columns returned by SqlDataReader.  
+`As` methods do not use Mappers and read `ObjectRow` or `ObjectRows` for all columns returned by `SqlDataReader`.  
 
 ### What is the ObjectRow for?
 
