@@ -104,9 +104,9 @@ The priority of formats for the search:
 * `{Configuration}.{ConnectionStringName}`
 * `{ConnectionStringName}`
 
-***
+### How it can be useful?
 
-**Note**: yes, author is aware of [*.config file transformation](https://msdn.microsoft.com/en-us/library/dd465318(v=vs.100).aspx), but in some cases [it does not work locally](http://stackoverflow.com/questions/19301002/applying-web-config-transformations-locally).
+Although there is [*.config file transformation](https://msdn.microsoft.com/en-us/library/dd465318(v=vs.100).aspx) in Visual Studio, in some cases [it does not work for local development](http://stackoverflow.com/questions/19301002/applying-web-config-transformations-locally).
 
 
 
