@@ -18,19 +18,19 @@ public static ObjectRow CreateObjectRow(SqlDataReader dr)
 }
 ```
 
-The extension methods return `ObjectRow` and `ObjectRows`:
+The following extension methods return `ObjectRow` and `ObjectRows`:
 * `ReadToObjectRow<T>`, 
 * `ReadToObjectRows<T>`, 
 * `ReadAsObjectRow`, 
-* `ReadAsObjectRows`
+* `ReadAsObjectRows`.
 
-`To` methods use `CreateObjectRow' of the Mappers. 
+`To` methods use `CreateObjectRow' of the Mappers and require a type parameter `<T>`. 
 
 `As` methods do not use Mappers and read `ObjectRow` and `ObjectRows` for all columns returned by SqlDataReader.  
 
 ### What is the ObjectRow for?
 
-[Newtonsoft Json.NET](http://www.newtonsoft.com/json) library correctly serializes `ObjectRow` as:
+[Newtonsoft Json.NET](http://www.newtonsoft.com/json) library serializes an `ObjectRow` as:
 ```
 [ 1, 'smith', 'James Smith', 'jsmith@mail.com']
 ```
