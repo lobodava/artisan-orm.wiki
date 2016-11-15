@@ -2,7 +2,7 @@ In order to start working with Artisan ORM:
 
 1. Install the [NuGet package](https://www.nuget.org/packages/Artisan.ORM/) or add [Artisan.Orm](https://github.com/lobodava/artisan-orm/tree/master/Artisan.Orm) project to your solution. 
 
-2. Make sure that your Web.Config (or App.config) file contains the ```connectionStrings``` section.
+2. Make sure that your Web.Config (or App.config) file contains the `connectionStrings` section.
 
     ```xml
     <configuration>
@@ -13,7 +13,7 @@ In order to start working with Artisan ORM:
     </configuration> 
     ```
 
-3. Create your repository class inheriting it from the ```Artisan.Orm.RepositoryBase```:
+3. Create your repository class inheriting it from the `Artisan.Orm.RepositoryBase`:
 
     ```C#
     using Artisan.Orm;
@@ -24,7 +24,7 @@ In order to start working with Artisan ORM:
     }
     ```
 
-    Note that if the connection string name in Web.Config (or App.config) file is "DatabaseConnection" then you can skip the constructor for the repository. That "DatabaseConnection" connection string will be used by default.
+    Note that if the connection string name in Web.Config (or App.config) file is `"DatabaseConnection"` then you can skip the constructor for the repository. That `"DatabaseConnection"` connection string will be used by default.
 
     If your connection string has another name or you have several connection strings, then the connection string name or connection string itself can be passed as a parameter to the base:
 
@@ -42,7 +42,7 @@ In order to start working with Artisan ORM:
     }
     ```
 
-    When a Repository class instance is created, the RepositoryBase creates an SqlConnection leaving it closed.
+    When the `Repository` class instance is created, the `RepositoryBase` creates an `SqlConnection` leaving it closed.
 
 
 4. Add your repository methods basing then on [Artisan ORM methods for SqlCommand initialization](https://github.com/lobodava/artisan-orm/wiki/RepositoryBase-methods-for-SqlCommand-initialization): 
@@ -77,9 +77,9 @@ In order to start working with Artisan ORM:
     }
 
     ```
-   _Read more about [SqlCommand Extensions](https://github.com/lobodava/artisan-orm/wiki/SqlCommand-Extensions) provided by Artisan ORM._
+   Read more about [SqlCommand Extensions](https://github.com/lobodava/artisan-orm/wiki/SqlCommand-Extensions) provided by Artisan ORM.
 
-5. The ```RepositoryBase``` inherints IDisposable interface, so the best way of calling repository methods is within the ```using``` statement: 
+5. The `RepositoryBase` inherints `IDisposable` interface, so the best way of calling repository methods is within the `using` statement: 
 
     ```C#
     User user;
@@ -110,7 +110,7 @@ In order to start working with Artisan ORM:
     }
     ```
 
-    Or to implement ```IDisposable``` interface in your calling class:
+    Or to implement `IDisposable` interface in your calling class:
 
     ```C#
     public class DataService: IDisposable
@@ -134,5 +134,5 @@ In order to start working with Artisan ORM:
 6. Besides the repository and its methods, it is required to create:
 
     * [Mappers](https://github.com/lobodava/artisan-orm/wiki/Mappers) (C#) for each reading/saving type,
-    * [User Defined Table Types](https://github.com/lobodava/artisan-orm/wiki/User-Defined-Table-Types) (TSQL) for types intended for saving,
-    * [Stored Procedures](https://github.com/lobodava/artisan-orm/wiki/Negative-identities-and-object-graph-saving) (TSQL) to read, save and delete objects.
+    * [User-defined table types](https://github.com/lobodava/artisan-orm/wiki/User-Defined-Table-Types) (TSQL) for types intended for saving,
+    * [Stored procedures](https://github.com/lobodava/artisan-orm/wiki/Negative-identities-and-object-graph-saving) (TSQL) to read, save and delete objects.
