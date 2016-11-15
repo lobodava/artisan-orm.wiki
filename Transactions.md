@@ -8,14 +8,14 @@ public void BeginTransaction(IsolationLevel isolationLevel, Action<SqlTransactio
 
 This method:
 
-* opens the connection, that is created in RepositoryBase constructor;
-* begins SqlTransaction and passes it as an argument to `Action<SqlTransaction>` parameter;
-* begins `try catch finaly' block:
+* opens the connection, that is created in `RepositoryBase` constructor;
+* begins `SqlTransaction` and passes it as an argument to `Action<SqlTransaction>` parameter;
+* begins `try catch finaly` block:
     * in `try` part runs `Action<SqlTransaction>` parameter,
     * in `catch` part rollbacks the transaction,
     * in `final` part closes the connection and disposes the transaction.
 
-If the repository class of the executing method is inherited from the RepositoryBase, then `GetByCommand` and `ExecuteCommand` methods bind the commands to the started transaction. 
+If the repository class of the executing method is inherited from the `RepositoryBase`, then `GetByCommand` and `ExecuteCommand` methods bind the commands to the started transaction. 
 
 
 Example:
@@ -62,7 +62,7 @@ public void CheckRuleForUser(Int32 userId)
 }   
 ```
 
-If to omit `tran.Commit();` at the end, then the transaction will be rolled back - that is good for testing of methods which change the data. 
+If to omit `tran.Commit();` at the end, then the transaction will be rolled back - this can be used for testing of methods which change the data. 
 
 ### Transaction in Stored Procedures
 
@@ -113,6 +113,10 @@ begin
 
 end;
 ```
+***
+
+See also:
+* [RepositoryBase](https://github.com/lobodava/artisan-orm/wiki/RepositoryBase)
 
 
 
