@@ -1,4 +1,4 @@
-* Assign the **stored procedure** to the SqlCommand 
+* Assign the **stored procedure** to the `SqlCommand`: 
 
     ```C# 
     cmd.UseProcedure("dbo.GetUserById");
@@ -13,7 +13,7 @@
     }
     ```
 
-* Assign the **SQL text** to the SqlCommand 
+* Assign the **SQL text** to the `SqlCommand`: 
 
     ```C# 
     cmd.UseSql("select * from vwUsers");
@@ -36,7 +36,7 @@
 ***
 
 See also:
-
+* [RepositoryBase methods for SqlCommand initialization](https://github.com/lobodava/artisan-orm/wiki/RepositoryBase-methods-for-SqlCommand-initialization)
 * [SqlCommand "AddParam" extensions](https://github.com/lobodava/artisan-orm/wiki/SqlCommand-%22AddParam%22-extensions)
 
 
