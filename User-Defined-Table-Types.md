@@ -14,7 +14,7 @@ create type dbo.UserTableType as table
 );
 ```
 
-A variable of the User Defined Table Type can be passed to a stored procedure as a parameter. 
+A variable of the user-defined table type can be passed to a stored procedure as a parameter. 
 
 ```SQL
 -- TSQL
@@ -27,7 +27,7 @@ begin
 end
 ```
 
-ADO.NET can create a variable of the User Defined Table Type taking a DataTable as ```SqlDbType.Structured``` parameter within SqlCommand configuration.
+ADO.NET can create a variable of the user-defined table type taking a `DataTable` as `SqlDbType.Structured` parameter within `SqlCommand` configuration.
 
 In Artisan ORM it looks like:
 
