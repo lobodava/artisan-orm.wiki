@@ -1,11 +1,11 @@
-The RepositoryBase constructor:
+The `RepositoryBase` constructor:
 * finds a connection string,
-* creates an SqlConnection leaving it closed,
-* assignes the SqlConnection to its public Connection property.
+* creates an `SqlConnection` leaving it closed,
+* assignes the `SqlConnection` to its public `Connection` property.
 
-So if your repository is inherited from the RepositoryBase and when you create a repository method it has an access to the existing but closed Connection.
+So if your repository is inherited from the `RepositoryBase` and when you create a repository method, it has an access to the existing but closed `Connection`.
 
-The are three methods in RepositoryBase that allow to initiate a SqlCommand and pass it as a parameter to Func or Action:
+The are three methods in `RepositoryBase` that allow to initiate a `SqlCommand` and pass it as a parameter to `Func` or `Action`:
 
 | Sync methods                                |
 |:------------------------------------------- |
@@ -21,7 +21,7 @@ The are three methods in RepositoryBase that allow to initiate a SqlCommand and 
 
 ###GetByCommand
 
-Creates SqlCommand, passes it to Func<SqlCommand, T> argument as ```cmd``` parameter, returns a result of type T. 
+Creates `SqlCommand`, passes it to `Func<SqlCommand, T>` argument as `cmd` parameter, returns a result of type `T`. 
 
 This method is used when we intend to get a result from a command.
 
@@ -50,7 +50,7 @@ public User GetUserById(int id)
 
 ###RunCommand
 
-Creates SqlCommand, passes it to Action<SqlCommand> argument as ```cmd``` parameter, returns nothing. 
+Creates `SqlCommand`, passes it to `Action<SqlCommand>` argument as `cmd` parameter, returns nothing. 
 
 This method is used when we intend to set variables that are out of the command execution block.
 
@@ -93,7 +93,7 @@ public User GetById(int id)
 
 ###ExecuteCommand
 
-Creates SqlCommand, passes it to Action<SqlCommand> argument as ```cmd``` parameter, returns int ReturnValue. 
+Creates `SqlCommand`, passes it to `Action<SqlCommand>` argument as `cmd` parameter, returns int `ReturnValue`. 
 
 ```SQL
 -- ReturnValue  is integer value which is retuned by SQL statement:
@@ -101,8 +101,6 @@ return 0;
 ```
 
 This method is used when we intend to execute command without data readting.
-
-
 
 Example:
 
@@ -128,3 +126,8 @@ public Boolean DeleteUser(Int32 userId)
     return (returnValue == 0);
 }
 ```
+
+***
+
+See also:
+* [RepositoryBase](https://github.com/lobodava/artisan-orm/wiki/RepositoryBase)
