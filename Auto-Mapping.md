@@ -1,0 +1,9 @@
+The `ReadAs` methods use auto-mapping based on the expression tree compilling.
+
+* When `SqlDataReader` reads the first row from a result set, it calls the expression tree builder.
+* The expression tree builder looks for the columns names in `SqlDataReader` and matches them to target object properties.
+* Then the expression tree is commpiled to `Func<SqlDataReader, T>` mapping delegate.
+* This mapping delegate is cached in a dictionary with a composite string key.
+* The composite key consists of the `SqlCommand` text and the full name of target object type.
+* Therefore every next `SqlDataReader` read uses compiled and cached mapping delegate.
+* So auto-mapping performance is the same as if the performace of handwritten mappers.    
