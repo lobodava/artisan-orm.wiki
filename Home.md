@@ -20,6 +20,7 @@
     * [What is ObjectRow?](https://github.com/lobodava/artisan-orm/wiki/What-is-ObjectRow%3F)
     * [What the Mappers are for?](https://github.com/lobodava/artisan-orm/wiki/What-the-Mappers-are-for%3F)
     * [RequiredMethod for MapperFor Attribute](https://github.com/lobodava/artisan-orm/wiki/RequiredMethod-for-MapperFor-Attribute)
+    * [Auto-Mapping](https://github.com/lobodava/artisan-orm/wiki/Auto-Mapping)
 
 * [User Defined Table Types](https://github.com/lobodava/artisan-orm/wiki/User-Defined-Table-Types)
 
