@@ -22,7 +22,7 @@ SqlDataReader extentions for data reading:
     * `reader.ReadToObjectRows<T>`
     * `reader.ReadToDictionary<TKey,TValue>`
 
-* `As` extensions which use the auto mapping:
+* `As` extensions which use the [Auto-Mapping](https://github.com/lobodava/artisan-orm/wiki/Auto-Mapping):
     * `reader.ReadAs<T>`
     * `reader.ReadAsList<T>`
     * `reader.ReadAsArray<T>`
