@@ -24,7 +24,7 @@ public User SaveUser(User user)
         cmd.AddTableParam("@RoleIds", user.RoleIds);
 
         return cmd.GetByReader(reader =>
-	{
+        {
             if (GetDataStatus(reader.ReadTo<string>()) == DataStatus.Warning)
                 throw new DataWarningException(reader.ReadToArray<DataMessage>());
             
