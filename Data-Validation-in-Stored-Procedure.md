@@ -4,9 +4,9 @@ There are at least two cases when we can expect errors while saving data to data
 
 If all the data don't sit in cache, we can not check the above cases not on a web client, not in a business layer, but only in database.
 
-For example, the rule is that a user login has to be unique in the User table. So when we execute the `dbo.SaveUser` procedure, we should expect successful and unsuccessful data saving. Unsucsessful path can also be divided on unexpeted behavior, like deadlocks, and expected, like login non-uniqueness or data concurrency.
+For example, the rule is that a user login has to be unique in the User table. So when we execute the `dbo.SaveUser` procedure, we should expect successful and unsuccessful data saving. Unsuccessful path can also be divided on unexpected behavior, like deadlocks, and expected, like login non-uniqueness or data concurrency.
 
-Unexpeted behavior of SqlCommand execution usually ends with SqlException and should be catched somewhere on up the application level.
+Unexpected behavior of SqlCommand execution usually ends with `SqlException` and should be catched somewhere on up the application level.
 
 But for the expected unsuccessful data saving Artisan.ORM provides exceptions:
 * DataConcurrencyException
