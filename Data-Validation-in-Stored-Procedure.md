@@ -1,6 +1,6 @@
 There are at least two cases when we can expect errors while saving data to database:
 * Data concurrency (in case of RowVersion use)
-* Braking table constaints or other rules applicable to the set of records.
+* Breaking table constaints or other rules applicable to the set of records.
 
 If all the data don't sit in cache, we can not check the above cases not on a web client, not in a business layer, but only in database.
 
