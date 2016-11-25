@@ -135,6 +135,8 @@ See also:
 
 * [RequiredMethod for MapperFor Attribute](https://github.com/lobodava/artisan-orm/wiki/RequiredMethod-for-MapperFor-Attribute)
 
+* [Auto-Mapping](https://github.com/lobodava/artisan-orm/wiki/Auto-Mapping)
+
 and:
 
 * [Negative identities and object graph saving](https://github.com/lobodava/artisan-orm/wiki/Negative-identities-and-object-graph-saving)
