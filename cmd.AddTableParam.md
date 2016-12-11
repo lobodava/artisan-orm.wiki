@@ -31,13 +31,21 @@ public void SaveUsers(IList<User> users)
 }
 ```
 
-###Using reflection
+###Using auto-mapping
 
-Another way is to use the reflection and get information about column types and values from object [PropertyInfo](https://msdn.microsoft.com/en-us/library/system.reflection.propertyinfo(v=vs.110).aspx). 
+Another way is to use auto-mapping which:
 
-However, it is still required to provide name for DataTable and a list of columns to create. And the names of columns MUST correspond to the existing object properties.
+* uses the reflection and gets information about column types and values from object [PropertyInfo](https://msdn.microsoft.com/en-us/library/system.reflection.propertyinfo(v=vs.110).aspx),
+* builds the [expression trees](https://msdn.microsoft.com/en-us/library/mt654263.aspx),
+* compiles them to `CreateDataTable` and `CreateDataRow` func delegates,
+* caches the func delegates to dictionary with a composite string key,
+* the composite string key consists of three parts: full type name,  table name and concatenated column names.
 
-Here is an overload for `cmd.AddTableParam` method:
+Thus every next call of auto-mapping function uses cached func delegates and the performance is almost the same as the use of the handwritten mappers.
+
+Although the auto-mapping does the magic, it is still required to provide name for DataTable and a list of columns to create. And the names of columns MUST correspond to the existing object properties.
+
+Here is an overload for `cmd.AddTableParam` method whic uses auto-mapping:
 ```C#
 public static void AddTableParam<T>(this SqlCommand cmd, string parameterName, IEnumerable<T> list, string tableName, string columnNames)
 ```
