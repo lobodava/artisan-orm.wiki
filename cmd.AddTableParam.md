@@ -45,7 +45,7 @@ Thus every next call of auto-mapping function uses cached func delegates and the
 
 Although the auto-mapping does the magic, it is still required to provide name for DataTable and a list of columns to create. And the names of columns MUST correspond to the existing object properties.
 
-Here is an overload for `cmd.AddTableParam` method whic uses auto-mapping:
+Here is an overload for `cmd.AddTableParam` method which uses auto-mapping:
 ```C#
 public static void AddTableParam<T>(this SqlCommand cmd, string parameterName, IEnumerable<T> list, string tableName, string columnNames)
 ```
