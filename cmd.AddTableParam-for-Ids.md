@@ -1,6 +1,6 @@
 Sometimes it is necessary to pass to a stored procedure a list of identifiers.
 
-Artisan ORM provides overloads for cmd.AddTableParam method than can create such Id-tables for `Byte`, `Int16` and `Int32` types:
+Artisan ORM provides overloads for cmd.AddTableParam method than can create such Id-tables for `Byte`, `Int16`, `Int32` and `Int64` types:
 
 ```C#
 public static void AddTableParam(this SqlCommand cmd, string parameterName, IEnumerable<byte> ids)
@@ -8,6 +8,8 @@ public static void AddTableParam(this SqlCommand cmd, string parameterName, IEnu
 public static void AddTableParam(this SqlCommand cmd, string parameterName, IEnumerable<short> ids)
 
 public static void AddTableParam(this SqlCommand cmd, string parameterName, IEnumerable<int> ids)
+
+public static void AddTableParam(this SqlCommand cmd, string parameterName, IEnumerable<long> ids)
 ```
 
 If you intend to use these overloads, make sure that the following User Defined Table Types are created in database:
@@ -30,6 +32,13 @@ GO
 create type dbo.IntIdTableType as table
 (
 	Id int not null primary key clustered
+);
+
+GO
+
+create type dbo.BigIntIdTableType as table
+(
+	Id bigint not null primary key clustered
 );
 ```
 
