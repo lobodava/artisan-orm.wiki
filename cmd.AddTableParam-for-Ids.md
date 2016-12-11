@@ -12,7 +12,7 @@ public static void AddTableParam(this SqlCommand cmd, string parameterName, IEnu
 public static void AddTableParam(this SqlCommand cmd, string parameterName, IEnumerable<long> ids)
 ```
 
-If you intend to use these overloads, make sure that the following User Defined Table Types are created in database:
+If you intend to use these overloads, make sure that the following User Defined Table Types are created in your database:
 
 ```SQL
 create type dbo.TinyIntIdTableType as table
