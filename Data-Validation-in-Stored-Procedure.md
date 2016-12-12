@@ -25,7 +25,7 @@ public User SaveUser(User user)
 
         return cmd.GetByReader(reader =>
         {
-            if (GetDataStatus(reader.ReadTo<string>()) == DataStatus.Warning)
+            if (ParseDataStatus(reader.ReadTo<string>()) == DataStatus.Warning)
                 throw new DataWarningException(reader.ReadToArray<DataMessage>());
             
             return reader.ReadTo<User>();
