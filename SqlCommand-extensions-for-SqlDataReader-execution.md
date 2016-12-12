@@ -9,7 +9,7 @@ Artisan ORM provides the following `SqlCommand` extensions which can be used wit
     * cmd.ReadToObjectRows&lt;T&gt;
     * cmd.ReadToDictionary&lt;TKey, TValue&gt;
 
-* Single Result `As` extensions which use auto mapping:
+* Single Result `As` extensions which use [auto mapping](https://github.com/lobodava/artisan-orm/wiki/Auto-Mapping):
     * cmd.ReadAs&lt;T&gt;
     * cmd.ReadAsList&lt;T&gt;
     * cmd.ReadAsArray&lt;T&gt;
