@@ -12,7 +12,7 @@ public static void AddTableParam(this SqlCommand cmd, string parameterName, IEnu
 public static void AddTableParam(this SqlCommand cmd, string parameterName, IEnumerable<long> ids)
 ```
 
-If you intend to use these overloads, make sure that the following User Defined Table Types are created in your database:
+If you intend to use these overloads, make sure that the following [user-defined table types](https://github.com/lobodava/artisan-orm/wiki/User-Defined-Table-Types) are created in your database:
 
 ```SQL
 create type dbo.TinyIntIdTableType as table
@@ -56,6 +56,8 @@ create procedure dbo.DeleteUsers
     @UserIds dbo.IntIdTableType	     readonly
 as
 ```
+
+See the example of full [stored procedure](https://github.com/lobodava/artisan-orm/blob/master/Database/5.%20Procedures/Users/SaveUser.sql) with Id-table use. 
 
 
 
