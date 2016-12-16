@@ -1,4 +1,4 @@
-A [user defined table type](https://msdn.microsoft.com/en-us/library/bb510489.aspx) is an MS SQL Server object that is used for sending data to a stored procedure as table-valued parameters. 
+A [user-defined table type](https://msdn.microsoft.com/en-us/library/bb510489.aspx) is an MS SQL Server object that is used for sending data to a stored procedure as table-valued parameters. 
 
 For example:
 
