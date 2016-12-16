@@ -1,4 +1,4 @@
-The [User Defined Table Type](https://msdn.microsoft.com/en-us/library/ms175007.aspx) is an MS SQL Server object. 
+A [user defined table type](https://msdn.microsoft.com/en-us/library/bb510489.aspx) is an MS SQL Server object that is used for sending data to a stored procedure as table-valued parameters. 
 
 For example:
 
