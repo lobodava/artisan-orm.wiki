@@ -3,6 +3,7 @@
 * [RepositoryBase](https://github.com/lobodava/artisan-orm/wiki/RepositoryBase)
     * [SqlCommand Initialization](https://github.com/lobodava/artisan-orm/wiki/RepositoryBase-methods-for-SqlCommand-initialization)
     * [About Connection Strings](https://github.com/lobodava/artisan-orm/wiki/About-Connection-Strings)
+* [Read-methods understanding](https://github.com/lobodava/artisan-orm/wiki/Read-Methods-Understanding)
 * [SqlCommand Extensions](https://github.com/lobodava/artisan-orm/wiki/SqlCommand-Extensions)
     * [CommandType and CommandText configuration](https://github.com/lobodava/artisan-orm/wiki/CommandType-and-CommandText-configuration)
     * [SqlCommand "AddParam" extensions](https://github.com/lobodava/artisan-orm/wiki/SqlCommand-%22AddParam%22-extensions)
