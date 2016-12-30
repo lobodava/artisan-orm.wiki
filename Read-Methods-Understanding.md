@@ -59,7 +59,7 @@ public class Repository: RepositoryBase
 
 ### Command Level Methods
 
-For more convenient command configuration the `RepositoryBase` has `GetByCommand` and `RunCommand` methods, where the above 'Read' methods can be called as extension methods from the command argument:
+For more convenient command configuration the `RepositoryBase` has `GetByCommand` and `RunCommand` methods, where the above `Read` methods can be called as extension methods from the command argument:
 ```C#
 public class Repository: RepositoryBase
 {
