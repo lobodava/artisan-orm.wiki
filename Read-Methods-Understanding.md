@@ -117,3 +117,8 @@ public class Repository: RepositoryBase
     }
 }
 ```
+***
+
+See also:
+* [Getting started](https://github.com/lobodava/artisan-orm/wiki/Getting-started)
+* [About Connection Strings](https://github.com/lobodava/artisan-orm/wiki/About-Connection-Strings)
