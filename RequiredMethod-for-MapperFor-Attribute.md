@@ -7,7 +7,7 @@ To make sure the MappingManager checks for the existing of a certain method, the
 |Value             |Meaning           |
 |:-----------------|:-----------------|
 |All | Check if all four methods exists: CreateObject, CreateObjectRow, CreateDataTable and CreateDataRow.|
-|AllMain | Check if all three main methods exists: CreateObject, CreateObjectRow and CreateDataTable.|
+|AllMain | Check if all three main methods exists: CreateObject, CreateDataTable and CreateDataRow.|
 |BothForObject | Check if both CreateObject and CreateObjectRow methods exist.|
 |BothForDataTable | Check if CreateDataTable and CreateDataRow methods exist.|
 |CreateObject | Check if CreateObject method exists.|
