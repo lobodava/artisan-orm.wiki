@@ -1,6 +1,6 @@
 The `ReadAs` methods use auto-mapping based on the expression trees compilation.
 
-* When `SqlDataReader` reads the first row from a result set, it calls the [expression trees](https://msdn.microsoft.com/en-us/library/mt654263.aspx) builder which uses the API.
+* When `SqlDataReader` reads the first row of the certain type for the first time after application start, it calls the [expression trees](https://msdn.microsoft.com/en-us/library/mt654263.aspx) builder which uses the API.
 * The expression trees builder looks for the columns names in `SqlDataReader` and matches them to target object properties.
 * Then the expression trees are compiled to `Func<SqlDataReader, T>` mapping delegate.
 * This mapping delegate is cached in a dictionary with a composite string key.
