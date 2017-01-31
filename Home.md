@@ -7,6 +7,7 @@
     * [About Connection Strings](https://github.com/lobodava/artisan-orm/wiki/About-Connection-Strings)
 
 * [Read-methods understanding](https://github.com/lobodava/artisan-orm/wiki/Read-Methods-Understanding)
+    * [ReadToDictionary & ReadAsDictionary](https://github.com/lobodava/artisan-orm/wiki/ReadToDictionary-and-ReadAsDictionary-extension-methods)
 
 * [SqlCommand Extensions](https://github.com/lobodava/artisan-orm/wiki/SqlCommand-Extensions)
     * [CommandType and CommandText configuration](https://github.com/lobodava/artisan-orm/wiki/CommandType-and-CommandText-configuration)
