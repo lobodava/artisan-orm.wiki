@@ -20,7 +20,10 @@ In order to fetch data from a database the Artisan ORM has a bunch of `Read` met
 | `ReadAsObjectRowsAsync`         | to read ObjectRows asynchronously using an automapping                           |
 | `ReadToDictionary<TKey, TValue>`| to read a dictionary of objects with first column as a key using an existing mapper|
 | `ReadToDictionaryAsync<TKey, TValue>`| to read a dictionary of objects with first column as a key asynchronously using an existing mapper|
+| `ReadAsDictionary<TKey, TValue>`| to read a dictionary of objects with first column as a key using an automapping|
+| `ReadAsDictionaryAsync<TKey, TValue>`| to read a dictionary of objects with first column as a key asynchronously using an automapping|
 | `ReadToEnumerable<T>`           | to read an IEnumerable of objects using an existing mapper (sync method only)     |
+| `ReadAsEnumerable<T>`           | to read an IEnumerable of objects using an automapping (sync method only)     |
 
 **Note**:
 * `To`-methods use existing [mappers](https://github.com/lobodava/artisan-orm/wiki/Mappers)
