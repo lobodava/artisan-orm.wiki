@@ -34,59 +34,91 @@ On Reader level the `ReadToDictionary` and `ReadAsDictionary` extension methods:
 
 ### Examples:
 
-```C#
-return cmd.ReadToList<int>();       // select Id from from vwUsers order by Id 
-return cmd.ReadToList<bool>();      // select cast(0 as bit) union all select cast(1 as bit)
-return cmd.ReadToList<string>();    // select 'Lorem ipsum' union all select 'dolor sit amet'
-return cmd.ReadToList<User>();      // select * from vwUsers order by Id
-return cmd.ReadToList<Record>();    // select * from vwRecords order by Id
-
-// or async version
-return cmd.ReadToListAsync<int>();   // select Id from from vwUsers order by Id 
-```
-
-Example of ```ReadToList<T>()``` in repository method:
+Example of `ReadToDictionary` and `ReadToDictionary` extensions in repository methods on the Base level:
 
 ```C#
 public class Repository: RepositoryBase
 {
+    // read Dictionary<byte, string> synchronously on the Base level
+
     public Dictionary<byte, string> GetNameDictionary()
     {
-        return base.ReadToDictionary<byte, string>("select Name from dbo.Roles");
+        return base.ReadToDictionary<byte, string>("select Id, Name from dbo.Roles");
     }
 
-    public Dictionary<byte,Role> GetRoleToDictionary()
+    // read Dictionary<byte, Role> synchronously on the Base level using existing mappers
+
+    public Dictionary<byte, Role> GetRoleToDictionary()
     {
         return base.ReadToDictionary<byte, Role>("select * from dbo.Roles");
     }
 
-    public Dictionary<byte,Role> GetRoleAsDictionary()
+    // read Dictionary<byte, Role> synchronously on the Base level using automappers
+
+    public Dictionary<byte, Role> GetRoleAsDictionary()
     {
         return ReadAsDictionary<byte, Role>("select * from dbo.Roles");
     }
+
+    // read Dictionary<byte, Role> asynchronously on the Base level using existing mappers
 
     public async Task<Dictionary<byte,Role>> GetRoleToDictionaryAsync()
     {
         return await ReadToDictionaryAsync<byte, Role>("select * from dbo.Roles");
     }
-
-
-    {
-        cmd.UseSql("select * from vwUsers order by Id");
-        return cmd.ReadToList<User>();
-    });
 }
 ```
 
-Example of ```ReadToListAsync<T>()``` in async repository method:
+Example of `ReadToDictionary` and `ReadToDictionary` extensions in repository methods on the Command level:
 
 ```C#
-public async Task<IList<User>> GetUsersAsync()
+public class Repository: RepositoryBase
 {
-    return await GetByCommandAsync(cmd =>
+    // read Dictionary<byte, string> synchronously on the Command level
+
+    public Dictionary<byte, string> GetNameDictionary()
     {
-        cmd.UseProcedure("dbo.GetUsers");
-        return cmd.ReadToListAsync<User>();
-    });
+        return await GetByCommandAsync(cmd =>
+        {
+            cmd.UseSql("select Id, Name from dbo.Roles");
+            return cmd.ReadToDictionary<byte, string>();
+        });
+    }
+
+    // read Dictionary<byte, Role> synchronously on the Command level using existing mappers
+
+    public Dictionary<byte, Role> GetRoleToDictionary()
+    {
+        return await GetByCommandAsync(cmd =>
+        {
+            cmd.UseSql("select * from dbo.Roles");
+            return cmd.ReadToDictionary<byte, Role>();
+        });
+    }
+
+    // read Dictionary<byte, Role> synchronously on the Command level using automappers
+
+    public Dictionary<byte, Role> GetRoleAsDictionary()
+    {
+        return await GetByCommandAsync(cmd =>
+        {
+            cmd.UseSql("select * from dbo.Roles");
+            return cmd.ReadAsDictionary<byte, Role>();
+        });
+    }
+
+    // read Dictionary<byte, Role> asynchronously on the Command level using existing mappers
+
+    public async Task<Dictionary<byte,Role>> GetRoleToDictionaryAsync()
+    {
+        return await GetByCommandAsync(cmd =>
+        {
+            cmd.UseSql("select * from dbo.Roles");
+            return cmd.ReadToDictionaryAsync<byte, Role>();
+        });
+    }
 }
 ```
+
+
+
