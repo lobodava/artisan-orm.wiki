@@ -32,7 +32,40 @@ On Reader level the `ReadToDictionary` and `ReadAsDictionary` extension methods:
 * Converts and adds every record to a dictionary;
 * Returns result of `Dictionary<TKey,TValue>` type.
 
-### Examples:
+### Why whould you use ReadToDictionary and ReadAsDictionary methods
+
+[Newtonsoft Json.NET](http://www.newtonsoft.com/json) library serializes a dictionary of roles, for example, as:
+
+```
+{
+    "1": {"Id":1,"Code":"Armorer","Name":"Armorer"},
+    "2": {"Id":2,"Code":"Blacksmith","Name":"Blacksmith"},
+    "3": {"Id":3,"Code":"Bladesmith","Name":"Bladesmith"},
+    "4": {"Id":4,"Code":"Joiner","Name":"Joiner"},
+    "5": {"Id":5,"Code":"Cooper","Name":"Cooper"}
+}
+```
+A browser parses the above JSON string to a JavaScript associative array. 
+
+```
+Arrays with named indexes are called associative arrays (or hashes) object
+```
+
+And the following JavaScript code will work:
+```js
+var roles = JSON.parse('{"1":{"Id":1,"Code":"Armorer","Name":"Armorer"},"2":{"Id":2,"Code":"Blacksmith","Name":"Blacksmith"},"3":{"Id":3,"Code":"Bladesmith","Name":"Bladesmith"}}');
+
+var roleId = 2;
+
+var roleName = roles[roleId].Name;
+
+alert(roleName);
+```
+See how it works in [jsfiddle](https://jsfiddle.net/lobodava/g5r3q8sh/)
+
+Thus the Role associative array in JavaSctipt code allow us to search a role by Id.
+
+### Examples
 
 Example of `ReadToDictionary` and `ReadToDictionary` extensions in repository methods on the Base level:
 
