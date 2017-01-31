@@ -212,5 +212,8 @@ public class Repository: RepositoryBase
 }
 ```
 
+See also:
+* [Tests with dictionary reading](https://github.com/lobodava/artisan-orm/blob/master/Tests/ReadDictionaryTest.cs)
+* [Example of Role mapper](https://github.com/lobodava/artisan-orm/blob/master/Tests/DAL/Users/Models/Role.cs)
 
 
