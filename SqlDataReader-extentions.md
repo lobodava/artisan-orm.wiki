@@ -28,6 +28,7 @@ SqlDataReader extentions for data reading:
     * `reader.ReadAsArray<T>`
     * `reader.ReadAsObjectRow`
     * `reader.ReadAsObjectRows`
+    * `reader.ReadAsDictionary<TKey,TValue>`
 
 * Extension for reading data within action parameter:
     * reader.Read(Action<SqlDataReader>)
