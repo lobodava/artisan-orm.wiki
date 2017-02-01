@@ -5,8 +5,8 @@ If the `TValue` type is a value (int, date, bool or string) then the second colu
 If the `TValue` type is an object then the whole record of the resultset (starting again from the first column) is used as a dictionary value.
 
 In case when the `TValue` type is an object:
-    * `ReadToDictionary` extension method uses [Mappers](https://github.com/lobodava/artisan-orm/wiki/Mappers) prepared in advance,
-    * `ReadAsDictionary` extension method uses [Auto-Mapping](https://github.com/lobodava/artisan-orm/wiki/Auto-Mapping).
+* `ReadToDictionary` extension method uses [Mappers](https://github.com/lobodava/artisan-orm/wiki/Mappers) prepared in advance,
+* `ReadAsDictionary` extension method uses [Auto-Mapping](https://github.com/lobodava/artisan-orm/wiki/Auto-Mapping).
 
 When the `TValue` type is a value (int, date, bool or string), it does not matter what to use `ReadToDictionary` or  `ReadAsDictionary`. 
 
@@ -15,9 +15,9 @@ When the `TValue` type is a value (int, date, bool or string), it does not matte
 | **Using mappers**     | `ReadToDictionary<TKey,TValue>` | `ReadToDictionaryAsync<TKey,TValue>`| 
 | **Using automappers** | `ReadAsDictionary<TKey,TValue>` | `ReadAsDictionaryAsync<TKey,TValue>`|
 
-If `select` returns nothing, then `ReadToDictionary`` returns an empty `Dictionary<TKey,TValue>`. 
+If `select` returns nothing, then `ReadToDictionary` returns an empty `Dictionary<TKey,TValue>`. 
 
-The `ReadToDictionary` extension method on Base, Command and Reader levels ([read more about these levels](https://github.com/lobodava/artisan-orm/wiki/Read-Methods-Understanding)). 
+The `ReadToDictionary` extension method works on Base, Command and Reader levels ([read more about these levels](https://github.com/lobodava/artisan-orm/wiki/Read-Methods-Understanding)). 
 
 On Base and Command levels the `ReadToDictionary` and `ReadAsDictionary` extension methods:
 * Open connection;
@@ -32,7 +32,7 @@ On Reader level the `ReadToDictionary` and `ReadAsDictionary` extension methods:
 * Converts and adds every record to a dictionary;
 * Returns result of `Dictionary<TKey,TValue>` type.
 
-### Why whould you use ReadToDictionary and ReadAsDictionary methods
+### Why would you use ReadToDictionary and ReadAsDictionary methods
 
 [Newtonsoft Json.NET](http://www.newtonsoft.com/json) library serializes a dictionary of roles, for example, as:
 
@@ -63,7 +63,7 @@ alert(roleName);
 ```
 See how it works in [jsfiddle](https://jsfiddle.net/lobodava/g5r3q8sh/)
 
-Thus the Role associative array in JavaSctipt code allow us to search a role by Id.
+Thus the Role associative array in JavaSctipt code allows us to search a role by Id.
 
 ### Examples
 
@@ -199,7 +199,7 @@ public class Repository: RepositoryBase
 
     // read Dictionary<byte, Role> asynchronously on the Reader level using existing mappers
 
-    public async Task<Dictionary<byte,Role>> GetRoleToDictionaryAsync()
+    public async Task<Dictionary<byte, Role>> GetRoleToDictionaryAsync()
     {
         return await GetByCommandAsync(cmd =>
         {
