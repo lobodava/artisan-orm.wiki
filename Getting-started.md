@@ -77,7 +77,10 @@ In order to start working with Artisan ORM:
     }
 
     ```
-   Read more about [SqlCommand Extensions](https://github.com/lobodava/artisan-orm/wiki/SqlCommand-Extensions) provided by Artisan ORM.
+   Read more about extension methods provided by Artisan ORM:
+     * [Read Methods Understanding](https://github.com/lobodava/artisan-orm/wiki/Read-Methods-Understanding)
+     * [SqlCommand Extensions](https://github.com/lobodava/artisan-orm/wiki/SqlCommand-Extensions)
+     * [SqlDataReader Extentions](https://github.com/lobodava/artisan-orm/wiki/SqlDataReader-Extentions)
 
 5. The `RepositoryBase` inherints `IDisposable` interface, so the best way of calling repository methods is within the `using` statement: 
 
