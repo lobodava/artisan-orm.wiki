@@ -100,7 +100,7 @@ Creates `SqlCommand`, passes it to `Action<SqlCommand>` argument as `cmd` parame
 return 0;
 ```
 
-This method is used when we intend to execute command without data readting.
+This method is used when we intend to execute command without data reading.
 
 Example:
 
@@ -131,3 +131,4 @@ public Boolean DeleteUser(Int32 userId)
 
 See also:
 * [RepositoryBase](https://github.com/lobodava/artisan-orm/wiki/RepositoryBase)
+* [Read Methods Understanding](https://github.com/lobodava/artisan-orm/wiki/Read-Methods-Understanding)
