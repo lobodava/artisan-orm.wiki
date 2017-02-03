@@ -76,7 +76,7 @@ public User GetById(int id)
             user    = reader.ReadTo<User>();
             roleIds = reader.ReadToArray<byte>();
         }
-        // cmd.ExecuteReader closes SqlConnection here
+        // cmd.RunCommand closes SqlConnection here
         );
     }
     // RunCommand Disposes SqlCommand here
