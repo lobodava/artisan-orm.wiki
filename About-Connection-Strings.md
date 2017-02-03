@@ -2,7 +2,7 @@
 
 `RepositoryBase` has overloaded constructors. 
 
-If `RepositoryBase` is created without paremeters, than it looks for a `connection string` in Web.config (or App.config) file by default name `"DatabaseConnection"`:
+If `RepositoryBase` is created without paremeters, than it looks for a `connection string` in `Web.config` (or `App.config`) file by default name `"DatabaseConnection"`:
 
 ```xml
 <configuration>
@@ -13,7 +13,7 @@ If `RepositoryBase` is created without paremeters, than it looks for a `connecti
 </configuration> 
 ```
 
-In order to use another `connection string name` from *.config file pass that name to the constructor: 
+In order to use another `connection string name` from `*.config` file pass that name to the base constructor: 
 
  ```C#
 public class Repository: RepositoryBase
@@ -44,7 +44,7 @@ public class Repository: RepositoryBase
 
 When a project is being developed by a team, each of developers can have its own SQL Server and database on local machine, so the `connection strings` may differ.  
 
-For that case Artisan.ORM provides a way to read a 'connection string' for a specific machine name. 
+For that case Artisan.ORM provides a way to read a `connection string` for a specific machine name. 
 
 Thus if the `*.config` file contains several `connection strings`, Artisan.ORM will be looking for the names wich starts with machine name returned from `Environment.MachineName` in format `{MachineName}.{ConnectionStringName}`:
 
@@ -85,13 +85,13 @@ Then `connection string names` can be extended:
 <configuration>
   <connectionStrings>
 
-    <add name="POTTER-PC.Debug.DatabaseConnection" 
+    <add name="POTTER-PC.Debug.AnotherConnection" 
       connectionString="Data Source=.\POTTER-SQL;Initial Catalog=Artisan-Debug;Integrated Security=True" />
 
-    <add name="Debug.DatabaseConnection" 
+    <add name="Debug.AnotherConnection" 
       connectionString="Data Source=.\SQLEXPRESS;Initial Catalog=Artisan-Debug;Integrated Security=True" />    
 
-    <add name="DatabaseConnection" 
+    <add name="AnotherConnection" 
       connectionString="Data Source=.\SQLEXPRESS;Initial Catalog=Artisan;Integrated Security=True" />
 
   </connectionStrings>
