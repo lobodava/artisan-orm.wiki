@@ -29,8 +29,8 @@
 
 * [Negative identities and object graph saving](https://github.com/lobodava/artisan-orm/wiki/Negative-identities-and-object-graph-saving)
 
-* [Data Validation in Stored Procedure](https://github.com/lobodava/artisan-orm/wiki/Data-Validation-in-Stored-Procedure)
+* [An Artisan Way of DataReply](https://github.com/lobodava/artisan-orm/wiki/An-Artisan-Way-of-Data-Reply)
 
-* [Transactions] (https://github.com/lobodava/artisan-orm/wiki/Transactions)
+* [Transactions](https://github.com/lobodava/artisan-orm/wiki/Transactions)
 
 * [Code Generation](https://github.com/lobodava/artisan-orm/wiki/Code-Generation)
