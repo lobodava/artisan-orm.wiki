@@ -13,7 +13,7 @@ Even more! The quantity, names and types of columns in the `DataTable` MUST corr
 
 So to add table parameter it is required to provide that information.
 
-###Using mappers
+### Using mappers
 
  One way is to use [Mappers](https://github.com/lobodava/artisan-orm/wiki/Mappers) and their `CreateDataTable` and `CreateDataRow` methods. 
 
@@ -31,7 +31,7 @@ public void SaveUsers(IList<User> users)
 }
 ```
 
-###Using auto-mapping
+### Using auto-mapping
 
 Another way is to use auto-mapping which:
 
