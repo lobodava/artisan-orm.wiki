@@ -1,4 +1,4 @@
-Artisan ORM provides `SqlCommand` extensions for command configuration, parameter addition and `SqlDataReader` execution:
+Artisan.Orm provides `SqlCommand` extensions for command configuration, parameter addition and `SqlDataReader` execution:
 
 * [CommandType and CommandText configuration](https://github.com/lobodava/artisan-orm/wiki/CommandType-and-CommandText-configuration)
 
