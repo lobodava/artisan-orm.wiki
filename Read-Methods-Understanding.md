@@ -1,4 +1,4 @@
-In order to fetch data from a database the Artisan ORM has a bunch of `Read` methods:
+In order to fetch data from a database the Artisan.Orm has a bunch of `Read` methods:
 
 | Method                          | Description                                                                       |
 |:--------------------------------|:----------------------------------------------------------------------------------|
