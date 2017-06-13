@@ -1,5 +1,3 @@
-## Simple Sample
-
 Let's say we have database tables `Users` and `UserRoles` (TSQL):
 
 ```C#
