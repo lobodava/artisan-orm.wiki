@@ -1,4 +1,4 @@
-While T4 code generation for Artisan ORM is in ToDo list, another option is available right now!
+While T4 code generation for Artisan.Orm is in ToDo list, another option is available right now!
 
 This option is [Code Generation via SQL](https://github.com/lobodava/artisan-orm/blob/master/Database/Utility%20Scripts/Artisan%20Code%20Generation.sql)!  :)
 
