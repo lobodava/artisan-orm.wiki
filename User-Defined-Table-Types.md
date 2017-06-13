@@ -29,7 +29,7 @@ end
 
 ADO.NET can create a variable of the user-defined table type taking a `DataTable` as `SqlDbType.Structured` parameter within `SqlCommand` configuration.
 
-In Artisan ORM it looks like:
+In Artisan.Orm it looks like:
 
 ```C#
 // C#
