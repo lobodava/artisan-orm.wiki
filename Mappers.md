@@ -1,4 +1,4 @@
-Mappers in Artisan ORM are static classes decorated with ```MapperFor``` attribute.
+Mappers in Artisan.Orm are static classes decorated with ```MapperFor``` attribute.
 
 Here is the mapper for ```User``` type:
 ```C#
