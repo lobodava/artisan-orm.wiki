@@ -1,4 +1,4 @@
-###Object graph from web client
+### Object graph from web client
 
 Let's suppose that a web client sends to our web server a graph consisting of three objects:
 * `GrandRecord` 
@@ -16,8 +16,8 @@ Here is the sample of object graph array (or object graphs) :
 ```
                       Id, Name
 GrandRecord           1,  (A)
-    Record            |-- 1, (A)A
-        ChildRecord       |-- 1, (A)Aa
+    Record            |-- 2, (A)A
+        ChildRecord       |-- 3, (A)Aa
         ChildRecord       |-- 0, (A)Ab
     Record            |-- 0, (A)B
         ChildRecord       |-- 0, (A)Ba
@@ -35,11 +35,11 @@ grandRecords: [
         name: "(A)",
         records: [
             {
-                id: 1,
+                id: 2,
                 name: "(A)A",
                 childRecords: [
                     {
-                        id: 1,
+                        id: 3,
                         name: "(A)Aa",
                     },
                     {
@@ -78,7 +78,7 @@ grandRecords: [
 ]
 ```
 
-###C# object graph classes
+### C# object graph classes
 
 On the web server in our ASP.NET application the above JSON string is deserialized into object graphs of three classes:
 
@@ -107,9 +107,38 @@ public class ChildRecord
 ```
 Note that ```Record.GrandRecordId``` and ```ChildRecord.RecordId``` after deserialization are 0.
 
-###User-defined table types as parameters
+### Database tables
 
-Artisan ORM uses the [User Defined Table Types](https://github.com/lobodava/artisan-orm/wiki/User-Defined-Table-Types) to save objects to database. In our case, UDTTs look like this:
+The object graphs has to be saved with one stored procedure into three database tables:
+```SQL
+create table dbo.GrandRecords
+(
+    Id    int          not null  identity  primary key clustered,
+    Name  varchar(30)  not null
+);
+
+create table dbo.Records
+(
+    Id             int          not null  identity  primary key clustered,
+    GrandRecordId  int          not null  ,
+    Name           varchar(30)  not null  ,
+    
+    foreign key (GrandRecordId) references dbo.GrandRecords (Id) on delete cascade
+);
+
+create table dbo.ChildRecords
+(
+    Id        int          not null  identity  primary key clustered,
+    RecordId  int          not null  ,
+    Name      varchar(30)  not null  ,
+    
+    foreign key (RecordId) references dbo.Records (Id) on delete cascade
+);
+```
+
+### User-defined table types as parameters
+
+Artisan.Orm uses the [User Defined Table Types](https://github.com/lobodava/artisan-orm/wiki/User-Defined-Table-Types) to save objects to database. In our case, UDTTs look like this:
 ```SQL
 create type dbo.GrandRecordTableType as table
 (
@@ -143,7 +172,7 @@ create procedure dbo.SaveGrandRecords
 as
 ```
 
-###Repository Save method
+### Repository Save method
 
 The repository Save method is: 
 ```C#
@@ -163,13 +192,13 @@ public void SaveGrandRecords(IList<GrandRecord> grandRecords)
 }
 ```
 
-###Negative Identities
+### Negative Identities
 
 Because our tables in Database are linked by foreign keys GrandRecordId and RecordId, we have somehow to persist that link while converting the object graphs into the separate table paremeters.
 
 What is more, the identities of new objects have to be unique! Otherwise, we can not distinguish the Records of GrandRecord (A) from the Records of GrandRecord (B).
 
-Here Negative Identities come up on stage. Artisan ORM provides three static classes with only ```Next``` property:
+Here Negative Identities come up on stage. Artisan.Orm provides three static classes with only ```Next``` property:
 * Int64NegativeIdentity
 * Int32NegativeIdentity
 * Int16NegativeIdentity
@@ -178,9 +207,9 @@ The ```Next``` property returns a new sequent negative number on every ```get```
 
 So the Negative Identities provide ever increasing Ids for new objects in the graph.
 
-###CreateDataRow Mapper methods
+### CreateDataRow Mapper methods
 
-Artisan ORM ```cmd.AddTableParam``` extensions use Mappers and those Mappers do the magic with the Negative Identities in CreateDataRow methods:
+Artisan.Orm ```cmd.AddTableParam``` extensions use Mappers and those Mappers do the magic with the Negative Identities in CreateDataRow methods:
 
 ```C#
 // GrandRecordMapper
@@ -235,7 +264,7 @@ public static Object[] CreateDataRow(ChildRecord obj)
 
 ``` 
 
-###Data in table valued parameters
+### Data in table valued parameters
 
 So after the Mappers do their work, the stored procedure receives the following table valued parameters: 
 
@@ -250,7 +279,7 @@ So after the Mappers do their work, the stored procedure receives the following 
 
 |Id           |GrandRecordId| Name   |
 |-------------|-------------|--------|
-| 1           | 1           |  (A)A  |
+| 2           | 1           |  (A)A  |
 | -2147483647 | 1           |  (A)B  |
 | -2147483646 | -2147483648 |  (B)A  |
 
@@ -258,12 +287,12 @@ So after the Mappers do their work, the stored procedure receives the following 
 
 |Id           |   RecordId  | Name   |
 |-------------|-------------|--------|
-| 1           | 1           |  (A)Aa |
-| -2147483645 | 1           |  (A)Ab |
+| 3           | 2           |  (A)Aa |
+| -2147483645 | 2           |  (A)Ab |
 | -2147483644 | -2147483647 |  (A)Ba |
 | -2147483643 | -2147483647 |  (A)Bb |
 
-###Object graphs saving technique 
+### Object graphs saving technique 
 
 In order to update existing, insert new and delete old data, SQL Server uses the MERGE statement. 
 
@@ -404,7 +433,7 @@ end;
 
 ```
 
-###Important notice
+### Important notice
 
 ```
 In the MERGE statement the source and the target tables 
@@ -418,7 +447,7 @@ That is why the User Defined Table Types have ```primary key clustered``` in the
 
 That is why the Negative Identities are ever increasing and start with MinValue.
 
-
+Note also the definition of foreign keys in the permanent tables. They contain `on delete cascade` clause, which helps to delete child records when deleting parent records in MERGE statement.
 ***
 
 
