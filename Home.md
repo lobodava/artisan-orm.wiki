@@ -1,4 +1,4 @@
-### Welcome to Artisan ORM documentation wiki!
+### Welcome to Artisan.Orm documentation wiki!
 
 * [Simple Sample](https://github.com/lobodava/artisan-orm/wiki/Simple-Sample)
 
