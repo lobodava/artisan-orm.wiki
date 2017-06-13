@@ -26,6 +26,7 @@
     * [What the Mappers are for?](https://github.com/lobodava/artisan-orm/wiki/What-the-Mappers-are-for%3F)
     * [RequiredMethod for MapperFor Attribute](https://github.com/lobodava/artisan-orm/wiki/RequiredMethod-for-MapperFor-Attribute)
     * [Auto-Mapping](https://github.com/lobodava/artisan-orm/wiki/Auto-Mapping)
+    * [Inline Mappers](https://github.com/lobodava/artisan-orm/wiki/Inline-Mappers)
 
 * [User Defined Table Types](https://github.com/lobodava/artisan-orm/wiki/User-Defined-Table-Types)
 
