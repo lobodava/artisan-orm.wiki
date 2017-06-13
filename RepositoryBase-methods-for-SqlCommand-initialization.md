@@ -19,7 +19,7 @@ The are three methods in `RepositoryBase` that allow to initiate a `SqlCommand` 
 |```async Task RunCommandAsync(Action<SqlCommand>)```         |
 |```async Task<int> ExecuteCommandAsync(Action<SqlCommand>)```| 
 
-###GetByCommand
+### GetByCommand
 
 Creates `SqlCommand`, passes it to `Func<SqlCommand, T>` argument as `cmd` parameter, returns a result of type `T`. 
 
@@ -48,7 +48,7 @@ public User GetUserById(int id)
 }
 ```
 
-###RunCommand
+### RunCommand
 
 Creates `SqlCommand`, passes it to `Action<SqlCommand>` argument as `cmd` parameter, returns nothing. 
 
@@ -91,7 +91,7 @@ public User GetById(int id)
 }
 ```
 
-###ExecuteCommand
+### ExecuteCommand
 
 Creates `SqlCommand`, passes it to `Action<SqlCommand>` argument as `cmd` parameter, returns int `ReturnValue`. 
 
