@@ -1,4 +1,4 @@
-In Artisan ORM:
+In Artisan.Orm:
 * `ObjectRow` is `List<object>`
 * `ObjectRows` is `List<ObjectRow>`
 
