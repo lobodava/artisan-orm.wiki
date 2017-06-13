@@ -1,4 +1,4 @@
-For the cases when it's necessary to lift up a transaction from database to application level, Artisan ORM provides the RepositoryBase method `BeginTransaction`:
+For the cases when it's necessary to lift up a transaction from database to application level, Artisan.Orm provides the RepositoryBase method `BeginTransaction`:
 
 ```C#
 public void BeginTransaction(Action<SqlTransaction> action)
@@ -117,7 +117,7 @@ end;
 
 See also:
 * [RepositoryBase](https://github.com/lobodava/artisan-orm/wiki/RepositoryBase)
-
+* [SQL function - dbo.GetErrorMessage()](https://github.com/lobodava/artisan-orm/blob/master/Database/3.%20Functions/Utility%20Functions/GetErrorMessage.sql)
 
 
   
