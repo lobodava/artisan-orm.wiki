@@ -40,13 +40,13 @@ public class Repository: RepositoryBase
 }
 ```
 
-###Team development
+### Team development
 
 When a project is being developed by a team, each of developers can have its own SQL Server and database on local machine, so the `connection strings` may differ.  
 
-For that case Artisan.ORM provides a way to read a `connection string` for a specific machine name. 
+For that case Artisan.Orm provides a way to read a `connection string` for a specific machine name. 
 
-Thus if the `*.config` file contains several `connection strings`, Artisan.ORM will be looking for the names wich starts with machine name returned from `Environment.MachineName` in format `{MachineName}.{ConnectionStringName}`:
+Thus if the `*.config` file contains several `connection strings`, Artisan.Orm will be looking for the names wich starts with machine name returned from `Environment.MachineName` in format `{MachineName}.{ConnectionStringName}`:
 
 ```xml
 <configuration>
