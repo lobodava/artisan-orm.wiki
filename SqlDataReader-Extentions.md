@@ -1,4 +1,4 @@
-###SqlDataReader extensions for reading data
+### SqlDataReader extensions for reading data
 
 Word "Read" in extension name means reading of one result set from one ```select```. 
 
@@ -73,14 +73,14 @@ end;
 
 ```
 
-###SqlDataReader extensions for getting data
+### SqlDataReader extensions for getting data
 
 The class 'SqlDataReader' (of `System.Data.SqlClient` namespace) has standard `Get` methods like: `GetInt32`, `GetBoolean` or `GetString`.
 The `Get` methods are used to read column values. 
 
-Within Artisan ORM the Get methods are used in Mappers and in manual object properties reading.
+Within Artisan.Orm the Get methods are used in Mappers and in manual object properties reading.
 
-Artisan ORM extends the list of `Get` methods by adding the `Nullable` versions: `GetInt32Nullable`, `GetBooleanNullable` or `GetStringNullable`, and other useful methods:
+Artisan.Orm extends the list of `Get` methods by adding the `Nullable` versions: `GetInt32Nullable`, `GetBooleanNullable` or `GetStringNullable`, and other useful methods:
 
 | "Get" extensions |
 |:-----------------|
