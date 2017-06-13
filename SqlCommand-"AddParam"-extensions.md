@@ -1,6 +1,6 @@
-Below is the table of the corresponding types in C# and SQL Server, and "AddParam" extension methods used in Artisan ORM.
+Below is the table of the corresponding types in C# and SQL Server, and "AddParam" extension methods used in Artisan.Orm.
 
-| C# Type         | SQL Server Type        | Artisan ORM Method                   |
+| C# Type         | SQL Server Type        | Artisan.Orm Method                   |
 |:----------------|:-----------------------|:-------------------------------------|
 | Boolean         | bit                    | AddBitParam()                        |
 | Byte            | tinyint                | AddTinyIntParam()                    |
