@@ -28,7 +28,7 @@ In order to fetch data from a database the Artisan.Orm has a bunch of `Read` met
 **Note**:
 * `To`-methods use existing [mappers](https://github.com/lobodava/artisan-orm/wiki/Mappers)
 * `As`-methods use [automapping](https://github.com/lobodava/artisan-orm/wiki/Auto-Mapping) 
-
+* `To`-methods can also be used with [inline mappers](https://github.com/lobodava/artisan-orm/wiki/Inline-Mappers)
 
 All the above methods can be used on three levels: 
 * Base level, 
