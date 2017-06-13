@@ -1,5 +1,5 @@
 
-Artisan ORM provides the following `SqlCommand` extensions which can be used within `GetByCommand<T>` and `RunCommand`   [SqlCommand initialization methods](https://github.com/lobodava/artisan-orm/wiki/RepositoryBase-methods-for-SqlCommand-initialization):
+Artisan.Orm provides the following `SqlCommand` extensions which can be used within `GetByCommand<T>` and `RunCommand`   [SqlCommand initialization methods](https://github.com/lobodava/artisan-orm/wiki/RepositoryBase-methods-for-SqlCommand-initialization):
 
 * Single Result `To` extensions which use the [Mappers](https://github.com/lobodava/artisan-orm/wiki/Mappers):
     * [cmd.ReadTo&lt;T&gt;](https://github.com/lobodava/artisan-orm/wiki/cmd.ReadTo)
