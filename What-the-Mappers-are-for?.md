@@ -6,7 +6,7 @@ All ```ReadTo``` methods accept ```Func<SqlDataReader, T>``` as a parameter. So 
 cmd.ReadTo(UserMapper.CreateObject);
 ``` 
 
-Artisan ORM has a MappingManager which matches mapper methods by ```MapperFor``` attribute and reserved ```CreateObject``` name. And allows to write:
+Artisan.Orm has a MappingManager which matches mapper methods by ```MapperFor``` attribute and reserved ```CreateObject``` name. And allows to write:
 
 ```C#
 cmd.ReadTo<User>();
