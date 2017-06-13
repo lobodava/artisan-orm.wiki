@@ -10,10 +10,10 @@ public static ObjectRow CreateObjectRow(SqlDataReader dr)
     var i = 0;
     return new ObjectRow(4)
     {
-        /* 0 - Id    = */  dr.GetInt32(i++)  ,
-        /* 1 - Login = */  dr.GetString(i++) ,
-        /* 2 - Name  = */  dr.GetString(i++) ,
-        /* 3 - Email = */  dr.GetString(i++)
+        /* 0 - Id    = */  dr.GetInt32   (i)   ,
+        /* 1 - Login = */  dr.GetString  (++i) ,
+        /* 2 - Name  = */  dr.GetString  (++i) ,
+        /* 3 - Email = */  dr.GetString  (++i)
     };
 }
 ```
