@@ -1,4 +1,4 @@
-In order to start working with Artisan ORM:
+In order to start working with Artisan.Orm:
 
 1. Install the [NuGet package](https://www.nuget.org/packages/Artisan.ORM/) or add [Artisan.Orm](https://github.com/lobodava/artisan-orm/tree/master/Artisan.Orm) project to your solution. 
 
@@ -45,7 +45,7 @@ In order to start working with Artisan ORM:
     When the `Repository` class instance is created, the `RepositoryBase` creates an `SqlConnection` leaving it closed.
 
 
-4. Add your repository methods basing then on [Artisan ORM methods for SqlCommand initialization](https://github.com/lobodava/artisan-orm/wiki/RepositoryBase-methods-for-SqlCommand-initialization): 
+4. Add your repository methods basing then on [RepositoryBase methods for SqlCommand initialization](https://github.com/lobodava/artisan-orm/wiki/RepositoryBase-methods-for-SqlCommand-initialization): 
 
     For example:
 
@@ -77,7 +77,7 @@ In order to start working with Artisan ORM:
     }
 
     ```
-   Read more about extension methods provided by Artisan ORM:
+   Read more about extension methods provided by Artisan.Orm:
      * [Read Methods Understanding](https://github.com/lobodava/artisan-orm/wiki/Read-Methods-Understanding)
      * [SqlCommand Extensions](https://github.com/lobodava/artisan-orm/wiki/SqlCommand-Extensions)
      * [SqlDataReader Extentions](https://github.com/lobodava/artisan-orm/wiki/SqlDataReader-Extentions)
