@@ -1,4 +1,4 @@
-All the [ReatTo extension methods](https://github.com/lobodava/artisan-orm/wiki/Read-Methods-Understanding) accept `Func<SqlDataReader, T>` as parameter, so besides the separate mappers and auto-mapping these methods can be used with so-called inline mappers:
+All the [ReadTo extension methods](https://github.com/lobodava/artisan-orm/wiki/Read-Methods-Understanding) accept `Func<SqlDataReader, T>` as parameter, so besides the separate mappers and auto-mapping these methods can be used with so-called inline mappers:
 
 ```C#
 var user = cmd.ReadTo(dr => new User 
