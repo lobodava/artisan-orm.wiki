@@ -24,6 +24,8 @@ In order to fetch data from a database the Artisan.Orm has a bunch of `Read` met
 | `ReadAsDictionaryAsync<TKey, TValue>`| to read a dictionary of objects with first column as a key asynchronously using an automapping|
 | `ReadToEnumerable<T>`           | to read an IEnumerable of objects using an existing mapper (sync method only)     |
 | `ReadAsEnumerable<T>`           | to read an IEnumerable of objects using an automapping (sync method only)     |
+| `ReadToTree<T>`           | to read a list of objects using an existing mapper and [build a single root tree](https://github.com/lobodava/artisan-orm/wiki/INode-Interface-and-ToTree-Methods)     |
+| `ReadToTreeList<T>`       | to read a list of objects using an existing mapper and [build a multiple roots tree](https://github.com/lobodava/artisan-orm/wiki/INode-Interface-and-ToTree-Methods)     |
 
 **Note**:
 * `To`-methods use existing [mappers](https://github.com/lobodava/artisan-orm/wiki/Mappers)
@@ -56,6 +58,31 @@ public class Repository: RepositoryBase
     public IList<User> GetAllUsers()
     {
         return ReadAs<User>("dbo.GetAllUsers");
+    }
+}
+```
+New overloads from version 1.1.1:
+
+```C#
+public class Repository: RepositoryBase
+{
+    public User GetUserById(int id)
+    {
+        return ReadTo<User>("dbo.GetUserById", cmd => cmd.AddIntParam("Id", id));
+    }
+
+    public async Task<User> SaveUserAsync(User user)
+    {
+        return await ReadToAsync<User>("dbo.SaveUser", cmd =>
+        {
+            cmd.AddTableRowParam("@User", user);
+            cmd.AddTableParam("@RoleIds", user.RoleIds);
+        });
+    }
+
+    public void DeleteUser(Int32 userId)
+    {
+        Execute("dbo.DeleteUser", cmd => cmd.AddIntParam("@UserId", userId) );
     }
 }
 ```
