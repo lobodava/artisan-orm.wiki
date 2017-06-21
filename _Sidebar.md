@@ -26,3 +26,4 @@
 * [Artisan Way of DataReply](https://github.com/lobodava/artisan-orm/wiki/Artisan-Way-of-Data-Reply)
 * [Transactions](https://github.com/lobodava/artisan-orm/wiki/Transactions)
 * [Code Generation](https://github.com/lobodava/artisan-orm/wiki/Code-Generation)
+* [INode Interface and ToTree Methods](https://github.com/lobodava/artisan-orm/wiki/INode-Interface-and-ToTree-Methods)
