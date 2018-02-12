@@ -1,6 +1,6 @@
 ### Welcome to Artisan.Orm documentation wiki!
 
-* [Simple Sample](https://github.com/lobodava/artisan-orm/wiki/Simple-Sample)
+* [The Sample](https://github.com/lobodava/artisan-orm/wiki/The-Sample)
 
 * [Getting Started](https://github.com/lobodava/artisan-orm/wiki/Getting-Started)
 
