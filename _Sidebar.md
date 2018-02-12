@@ -1,6 +1,6 @@
 [Home](https://github.com/lobodava/artisan-orm/wiki)
 
-* [Simple Sample](https://github.com/lobodava/artisan-orm/wiki/Simple-Sample)
+* [The Sample](https://github.com/lobodava/artisan-orm/wiki/The-Sample)
 * [Getting Started](https://github.com/lobodava/artisan-orm/wiki/Getting-Started)
 * [RepositoryBase](https://github.com/lobodava/artisan-orm/wiki/RepositoryBase)
     * [SqlCommand Initialization](https://github.com/lobodava/artisan-orm/wiki/RepositoryBase-methods-for-SqlCommand-initialization)
