@@ -16,7 +16,7 @@ Mapper methods work for two directions and each may have two static methods with
     * `CreateDataTable`
     * `CreateDataRow` 
 
-###CreateObject 
+### CreateObject 
 
 `CreateObject` method reads data by `SqlDataReader` and returns an object of `MapperFor` type:
 
@@ -26,10 +26,10 @@ public static User CreateObject(SqlDataReader dr)
     var i = 0;
     return new User 
     {
-        Id     =  dr.GetInt32(i++)  ,
-        Login  =  dr.GetString(i++) ,
-        Name   =  dr.GetString(i++) ,
-        Email  =  dr.GetString(i++) 
+        Id     =  dr.GetInt32(i)    ,
+        Login  =  dr.GetString(++i) ,
+        Name   =  dr.GetString(++i) ,
+        Email  =  dr.GetString(++i) 
     };
 }
 ```
@@ -40,7 +40,7 @@ The order and quantity of columns correspond to the `select` statement:
 select Id, Login, Name, Email from dbo.Users;
 ```
 
-###CreateObjectRow
+### CreateObjectRow
 
 [What is ObjectRow?](https://github.com/lobodava/artisan-orm/wiki/What-is-ObjectRow%3F)
 
@@ -52,15 +52,15 @@ public static ObjectRow CreateObjectRow(SqlDataReader dr)
     var i = 0;
     return new ObjectRow(4)
     {
-        /* 0 - Id    = */  dr.GetInt32(i++)  ,
-        /* 1 - Login = */  dr.GetString(i++) ,
-        /* 2 - Name  = */  dr.GetString(i++) ,
-        /* 3 - Email = */  dr.GetString(i++)
+        /* 0 - Id    = */  dr.GetInt32(i)    ,
+        /* 1 - Login = */  dr.GetString(++i) ,
+        /* 2 - Name  = */  dr.GetString(++i) ,
+        /* 3 - Email = */  dr.GetString(++i)
     };
 }
 ```
 
-###CreateDataTable
+### CreateDataTable
 
 `CreateDataTable` method creates `DataTable` which corresponds to a user-defined table type already existing in a database by quantity, type and order:
 
@@ -68,14 +68,11 @@ public static ObjectRow CreateObjectRow(SqlDataReader dr)
 
 public static DataTable CreateDataTable()
 {
-    var table = new DataTable("UserTableType");
-	
-    table.Columns.Add( "Id"    ,  typeof( Int32  ));
-    table.Columns.Add( "Login" ,  typeof( String ));
-    table.Columns.Add( "Name"  ,  typeof( String ));
-    table.Columns.Add( "Email" ,  typeof( String ));
-
-    return table;
+    return new DataTable("UserTableType")
+        .AddColumn< Int32  >( "Id"     )
+        .AddColumn< String >( "Login"  )
+        .AddColumn< String >( "Name"   )
+        .AddColumn< String >( "Email"  );
 }
 ```
 
@@ -91,7 +88,7 @@ create type dbo.UserTableType as table
 );
 ```
 
-###CreateDataRow
+### CreateDataRow
 `CreateDataRow` method creates `Object[]` where items correspond to columns in `DataTable` by quantity and order:
 
 ```C#
@@ -117,7 +114,7 @@ public static Object[] CreateDataRow(User obj)
 * control and change data before it gets to a table valued parameter
 
 
-###Examples
+### Examples
 
 See more examples of Mappers in Tests project:
 * [MapperFor(typeof(User) in Users](https://github.com/lobodava/artisan-orm/blob/master/Tests/DAL/Users/Models/User.cs) 
@@ -136,6 +133,8 @@ See also:
 * [RequiredMethod for MapperFor Attribute](https://github.com/lobodava/artisan-orm/wiki/RequiredMethod-for-MapperFor-Attribute)
 
 * [Auto-Mapping](https://github.com/lobodava/artisan-orm/wiki/Auto-Mapping)
+
+* [Inline Mappers](https://github.com/lobodava/artisan-orm/wiki/Inline-Mappers)
 
 and:
 
