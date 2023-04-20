@@ -8,7 +8,7 @@ In order to start working with Artisan.Orm:
     <configuration>
       <connectionStrings>
         <add name="DatabaseConnection" 
-             connectionString="Data Source=.\SQLEXPRESS;Initial Catalog=Artisan;Integrated Security=True" />
+             connectionString="Data Source=.\SQLEXPRESS;Initial Catalog=Artisan;Integrated Security=True;Trust Server Certificate=True;" />
       </connectionStrings>
     </configuration> 
     ```
