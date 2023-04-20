@@ -53,10 +53,10 @@ Thus if the `*.config` file contains several `connection strings`, Artisan.Orm w
   <connectionStrings>
 
     <add name="SMITH-PC.DatabaseConnection" 
-      connectionString="Data Source=.\SMITH-SQL;Initial Catalog=Artisan;Integrated Security=True" />
+      connectionString="Data Source=.\SMITH-SQL;Initial Catalog=Artisan;Integrated Security=True;Trust Server Certificate=True;" />
 
     <add name="POTTER-PC.DatabaseConnection" 
-      connectionString="Data Source=.\POTTER-SQL;Initial Catalog=Artisan;Integrated Security=True" />
+      connectionString="Data Source=.\POTTER-SQL;Initial Catalog=Artisan;Integrated Security=True;Trust Server Certificate=True;" />
 
     <add name="DatabaseConnection" 
       connectionString="Data Source=.\SQLEXPRESS;Initial Catalog=Artisan;Integrated Security=True;Trust Server Certificate=True;" />
@@ -86,7 +86,7 @@ Then `connection string names` can be extended:
   <connectionStrings>
 
     <add name="POTTER-PC.Debug.AnotherConnection" 
-      connectionString="Data Source=.\POTTER-SQL;Initial Catalog=Artisan-Debug;Integrated Security=True" />
+      connectionString="Data Source=.\POTTER-SQL;Initial Catalog=Artisan-Debug;Integrated Security=True;Trust Server Certificate=True;" />
 
     <add name="Debug.AnotherConnection" 
       connectionString="Data Source=.\SQLEXPRESS;Initial Catalog=Artisan-Debug;Integrated Security=True;Trust Server Certificate=True;" />    
