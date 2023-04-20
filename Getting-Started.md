@@ -35,7 +35,7 @@ In order to start working with Artisan.Orm:
 
         /* or
    
-        private string connectionString = @"Data Source=.\SQLEXPRESS;Initial Catalog=Artisan;Integrated Security=True";
+        private string connectionString = @"Data Source=.\SQLEXPRESS;Initial Catalog=Artisan;Integrated Security=True;Trust Server Certificate=True;";
         public Repository () : base (connectionString) {}
     
         */
