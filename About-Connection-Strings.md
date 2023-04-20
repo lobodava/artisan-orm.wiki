@@ -8,7 +8,7 @@ If `RepositoryBase` is created without paremeters, than it looks for a `connecti
 <configuration>
   <connectionStrings>
     <add name="DatabaseConnection" 
-      connectionString="Data Source=.\SQLEXPRESS;Initial Catalog=Artisan;Integrated Security=True" />
+      connectionString="Data Source=.\SQLEXPRESS;Initial Catalog=Artisan;Integrated Security=True;Trust Server Certificate=True;" />
   </connectionStrings>
 </configuration> 
 ```
@@ -25,7 +25,7 @@ public class Repository: RepositoryBase
 <configuration>
   <connectionStrings>
     <add name="AnotherConnection" 
-      connectionString="Data Source=.\SQLEXPRESS;Initial Catalog=Artisan;Integrated Security=True" />
+      connectionString="Data Source=.\SQLEXPRESS;Initial Catalog=Artisan;Integrated Security=True;Trust Server Certificate=True;" />
   </connectionStrings>
 </configuration> 
 ```
@@ -35,7 +35,7 @@ If to pass the `connection string` to the `RepositoryBase` constructor, then thi
  ```C#
 public class Repository: RepositoryBase
 {
-    private string connectionString = @"Data Source=.\SQLEXPRESS;Initial Catalog=Artisan;Integrated Security=True";
+    private string connectionString = @"Data Source=.\SQLEXPRESS;Initial Catalog=Artisan;Integrated Security=True;Trust Server Certificate=True;";
     public Repository () : base (connectionString) {}
 }
 ```
@@ -59,7 +59,7 @@ Thus if the `*.config` file contains several `connection strings`, Artisan.Orm w
       connectionString="Data Source=.\POTTER-SQL;Initial Catalog=Artisan;Integrated Security=True" />
 
     <add name="DatabaseConnection" 
-      connectionString="Data Source=.\SQLEXPRESS;Initial Catalog=Artisan;Integrated Security=True" />
+      connectionString="Data Source=.\SQLEXPRESS;Initial Catalog=Artisan;Integrated Security=True;Trust Server Certificate=True;" />
 
   </connectionStrings>
 </configuration> 
@@ -89,10 +89,10 @@ Then `connection string names` can be extended:
       connectionString="Data Source=.\POTTER-SQL;Initial Catalog=Artisan-Debug;Integrated Security=True" />
 
     <add name="Debug.AnotherConnection" 
-      connectionString="Data Source=.\SQLEXPRESS;Initial Catalog=Artisan-Debug;Integrated Security=True" />    
+      connectionString="Data Source=.\SQLEXPRESS;Initial Catalog=Artisan-Debug;Integrated Security=True;Trust Server Certificate=True;" />    
 
     <add name="AnotherConnection" 
-      connectionString="Data Source=.\SQLEXPRESS;Initial Catalog=Artisan;Integrated Security=True" />
+      connectionString="Data Source=.\SQLEXPRESS;Initial Catalog=Artisan;Integrated Security=True;Trust Server Certificate=True;" />
 
   </connectionStrings>
 </configuration> 
