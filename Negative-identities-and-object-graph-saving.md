@@ -44,7 +44,7 @@ grandRecords: [
                     },
                     {
                         id: 0,
-                        name: "(A)b",
+                        name: "(A)Ab",
                     },
                 ]
             },
@@ -194,9 +194,9 @@ public void SaveGrandRecords(IList<GrandRecord> grandRecords)
 
 ### Negative Identities
 
-Because our tables in Database are linked by foreign keys GrandRecordId and RecordId, we have somehow to persist that link while converting the object graphs into the separate table paremeters.
+Because our tables in Database are linked by foreign keys GrandRecordId and RecordId, we have somehow to persist that link while converting the object graphs into the separate table parameters.
 
-What is more, the identities of new objects have to be unique! Otherwise, we can not distinguish the Records of GrandRecord (A) from the Records of GrandRecord (B).
+What is more, the identities of new objects have to be unique! Otherwise, we cannot distinguish the Records of GrandRecord (A) from the Records of GrandRecord (B).
 
 Here Negative Identities come up on stage. Artisan.Orm provides three static classes with only ```Next``` property:
 * Int64NegativeIdentity

@@ -11,7 +11,7 @@ create table dbo.Users
 
 create table dbo.UserRoles
 (
-    UserId   in       not null   foreign key (UserId) references dbo.Users (Id),	
+    UserId   int      not null   foreign key (UserId) references dbo.Users (Id),	
     RoleId   tinyint  not null   foreign key (RoleId) references dbo.Roles (Id),
 
     primary key clustered (UserId, RoleId)
@@ -34,7 +34,7 @@ public class User
 ```
 
 In order to read and save the `User` data in Artisan.Orm way it is required to create:
-* mapper static vlass (C#)
+* mapper static class (C#)
 * user-defined table type (TSQL)
 * stored procedures (TSQL)
 
@@ -45,7 +45,7 @@ In order to read and save the `User` data in Artisan.Orm way it is required to c
 * CreateDataRow
 
 ```C#
-[MapperFor(typeof(User)]
+[MapperFor(typeof(User))]
 public static class UserMapper 
 {
     public static User CreateObject(SqlDataReader dr)

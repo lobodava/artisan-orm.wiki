@@ -22,7 +22,7 @@ Below is the table of the corresponding types in C# and SQL Server, and "AddPara
 | Byte[]          | varbinary(_s_)         | AddVarbinaryParam()                  |
 | Byte[]          | varbinary(max)         | AddVarbinaryMaxParam()               |
 | DateTime        | date                   | AddDateParam()                       |
-| Boolean         | time(_s_)              | AddTimeParam()                       |
+| TimeSpan        | time(_s_)              | AddTimeParam()                       |
 | DateTime        | smalldatetime          | AddSmallDateTimeParam()              |
 | DateTime        | datetime               | AddDateTimeParam()                   |
 | DateTime        | datetime2(_s_)         | AddDateTime2Param()                  |

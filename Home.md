@@ -19,7 +19,7 @@
         * [cmd.AddTableParam for Ids](https://github.com/lobodava/artisan-orm/wiki/cmd.AddTableParam-for-Ids)
         * [cmd.AddTableRowParam](https://github.com/lobodava/artisan-orm/wiki/cmd.AddTableRowParam)
 
-* [SqlDataReader extentions](https://github.com/lobodava/artisan-orm/wiki/SqlDataReader-extentions)
+* [SqlDataReader extensions](https://github.com/lobodava/artisan-orm/wiki/SqlDataReader-extensions)
 
 * [Mappers](https://github.com/lobodava/artisan-orm/wiki/Mappers)
     * [What is ObjectRow?](https://github.com/lobodava/artisan-orm/wiki/What-is-ObjectRow%3F)

@@ -2,7 +2,7 @@
 
 `RepositoryBase` has overloaded constructors. 
 
-If `RepositoryBase` is created without paremeters, than it looks for a `connection string` in `Web.config` (or `App.config`) file by default name `"DatabaseConnection"`:
+If `RepositoryBase` is created without parameters, then it looks for a `connection string` in `Web.config` (or `App.config`) file by default name `"DatabaseConnection"`:
 
 ```xml
 <configuration>
@@ -42,11 +42,11 @@ public class Repository: RepositoryBase
 
 ### Team development
 
-When a project is being developed by a team, each of developers can have its own SQL Server and database on local machine, so the `connection strings` may differ.  
+When a project is being developed by a team, each developer can have its own SQL Server and database on local machine, so the `connection strings` may differ.  
 
 For that case Artisan.Orm provides a way to read a `connection string` for a specific machine name. 
 
-Thus if the `*.config` file contains several `connection strings`, Artisan.Orm will be looking for the names wich starts with machine name returned from `Environment.MachineName` in format `{MachineName}.{ConnectionStringName}`:
+Thus if the `*.config` file contains several `connection strings`, Artisan.Orm will be looking for the names which starts with machine name returned from `Environment.MachineName` in format `{MachineName}.{ConnectionStringName}`:
 
 ```xml
 <configuration>

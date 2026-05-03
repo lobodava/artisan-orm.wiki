@@ -82,7 +82,7 @@ In order to start working with Artisan.Orm:
      * [SqlCommand Extensions](https://github.com/lobodava/artisan-orm/wiki/SqlCommand-Extensions)
      * [SqlDataReader Extentions](https://github.com/lobodava/artisan-orm/wiki/SqlDataReader-Extentions)
 
-5. The `RepositoryBase` inherints `IDisposable` interface, so the best way of calling repository methods is within the `using` statement: 
+5. The `RepositoryBase` inherits `IDisposable` interface, so the best way of calling repository methods is within the `using` statement: 
 
     ```C#
     User user;
@@ -93,7 +93,7 @@ In order to start working with Artisan.Orm:
     }
     ```
     
-    Or within ```try catch finaly```:
+    Or within ```try catch finally```:
 
     ```C#
     Repository repository;
@@ -108,7 +108,7 @@ In order to start working with Artisan.Orm:
     {
         ...
     }
-    finaly {
+    finally {
         repository.Dispose();
     }
     ```

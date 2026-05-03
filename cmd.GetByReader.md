@@ -1,9 +1,9 @@
-```cmd.GetByReader``` is SqlCommand extension method, which initializes SqlDataReader and pass it as an argument to the Func paremeter.
+```cmd.GetByReader``` is SqlCommand extension method, which initializes SqlDataReader and passes it as an argument to the Func parameter.
 
 This method:
 * Opens connection;
 * Executes SqlDataReader;
-* Call the Func parameter passing SqlDataReader as an argument to it;
+* Calls the Func parameter passing SqlDataReader as an argument to it;
 * Gets result of T type from the Func parameter;
 * Closes connection;
 * Returns result of T type.
@@ -12,7 +12,7 @@ This method:
 |:-----------------------|:--------------------------|
 | ```GetByReader<T>(Func<SqlDataReader, T> func)```| ``` GetByReaderAsync<T>(Func<SqlDataReader, T> func)```| 
 
-```cmd.GetByReader``` method is usefull when it is required to read the results of multiple ```select``` statements from a stored procedure or SQL text command. 
+```cmd.GetByReader``` method is useful when it is required to read the results of multiple ```select``` statements from a stored procedure or SQL text command. 
 
 The reading of each ```select``` is carried out by SqlDataReader extension methods provided by Artisan ORM:
 * ```reader.ReadTo<T>()```

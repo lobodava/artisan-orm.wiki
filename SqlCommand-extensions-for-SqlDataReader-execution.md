@@ -19,7 +19,7 @@ Artisan.Orm provides the following `SqlCommand` extensions which can be used wit
     * cmd.ReadAsDictionary&lt;TKey, TValue&gt;
     * cmd.ReadAsEnumerable&lt;T&gt;
 
-* Multiple results extensions where data is read by [SqlDataReader extentions](https://github.com/lobodava/artisan-orm/wiki/SqlDataReader-extentions):
+* Multiple results extensions where data is read by [SqlDataReader extensions](https://github.com/lobodava/artisan-orm/wiki/SqlDataReader-extensions):
     * [cmd.GetByReader&lt;T&gt;(Func&lt;SqlDataReader, T&gt; func)](https://github.com/lobodava/artisan-orm/wiki/cmd.GetByReader)
     * cmd.RunReader&lt;T&gt;(Action&lt;SqlDataReader&gt; action)
 

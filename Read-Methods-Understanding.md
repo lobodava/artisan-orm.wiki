@@ -11,19 +11,19 @@ In order to fetch data from a database the Artisan.Orm has a bunch of `Read` met
 | `ReadAsList<T>`                 | to read a list of objects using automapping                                       |
 | `ReadAsListAsync<T>`            | to read a list of objects asynchronously using automapping                        |
 | `ReadToArray<T>`                | to read an array of values or objects using an existing mapper                    |
-| `ReadToArrayAsync<T>`           | to read an array list of values or objects asynchronously using an existing mapper|
-| `ReadAsArray<T>`                | to read an array list of objects using an automapping                             |
-| `ReadAsArrayAsync<T>`           | to read an array list of objects asynchronously using an automapping              |
+| `ReadToArrayAsync<T>`           | to read an array of values or objects asynchronously using an existing mapper|
+| `ReadAsArray<T>`                | to read an array of objects using auto-mapping                             |
+| `ReadAsArrayAsync<T>`           | to read an array of objects asynchronously using auto-mapping              |
 | `ReadToObjectRow<T>`            | to read a single [ObjectRow](https://github.com/lobodava/artisan-orm/wiki/What-is-ObjectRow%3F) using an existing mapper                               |
 | `ReadToObjectRowAsync<T>`       | to read a single ObjectRow asynchronously using an existing mapper                |
-| `ReadAsObjectRows`              | to read ObjectRows using an automapping                                           |
-| `ReadAsObjectRowsAsync`         | to read ObjectRows asynchronously using an automapping                           |
+| `ReadAsObjectRows`              | to read ObjectRows using auto-mapping                                           |
+| `ReadAsObjectRowsAsync`         | to read ObjectRows asynchronously using auto-mapping                           |
 | `ReadToDictionary<TKey, TValue>`| to [read a dictionary](https://github.com/lobodava/artisan-orm/wiki/ReadToDictionary-and-ReadAsDictionary-extension-methods) of objects with first column as a key using an existing mapper|
 | `ReadToDictionaryAsync<TKey, TValue>`| to read a dictionary of objects with first column as a key asynchronously using an existing mapper|
-| `ReadAsDictionary<TKey, TValue>`| to read a dictionary of objects with first column as a key using an automapping|
-| `ReadAsDictionaryAsync<TKey, TValue>`| to read a dictionary of objects with first column as a key asynchronously using an automapping|
+| `ReadAsDictionary<TKey, TValue>`| to read a dictionary of objects with first column as a key using auto-mapping|
+| `ReadAsDictionaryAsync<TKey, TValue>`| to read a dictionary of objects with first column as a key asynchronously using auto-mapping|
 | `ReadToEnumerable<T>`           | to read an IEnumerable of objects using an existing mapper (sync method only)     |
-| `ReadAsEnumerable<T>`           | to read an IEnumerable of objects using an automapping (sync method only)     |
+| `ReadAsEnumerable<T>`           | to read an IEnumerable of objects using auto-mapping (sync method only)     |
 | `ReadToTree<T>`           | to read a list of objects using an existing mapper and [build a single root tree](https://github.com/lobodava/artisan-orm/wiki/INode-Interface-and-ToTree-Methods)     |
 | `ReadToTreeList<T>`       | to read a list of objects using an existing mapper and [build a multiple roots tree](https://github.com/lobodava/artisan-orm/wiki/INode-Interface-and-ToTree-Methods)     |
 
@@ -139,7 +139,7 @@ public class Repository: RepositoryBase
             return cmd.GetByReader(dr => 
             {
                 var user = dr.ReadTo<User>();
-                user.RoldeIds = dr.ReadTo<int>();
+                user.RoleIds = dr.ReadTo<int>();
         
                 return user;
             } 

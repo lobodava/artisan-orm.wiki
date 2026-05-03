@@ -1,4 +1,4 @@
-The `ReadToDictionary` and `ReadToDictionary` extension methods read result of a **single** `select` resultset with multiple records to a `System.Collections.Generic.Disctionary` where the first column of the resultset is used as a dictionary key. A dictionary value depends on the `TValue` type. 
+The `ReadToDictionary` and `ReadAsDictionary` extension methods read result of a **single** `select` resultset with multiple records to a `System.Collections.Generic.Dictionary` where the first column of the resultset is used as a dictionary key. A dictionary value depends on the `TValue` type. 
 
 If the `TValue` type is a value (int, date, bool or string) then the second column of the resultset is used as a dictionary value.
 
@@ -63,11 +63,11 @@ alert(roleName);
 ```
 See how it works in [jsfiddle](https://jsfiddle.net/lobodava/g5r3q8sh/)
 
-Thus the Role associative array in JavaSctipt code allows us to search a role by Id.
+Thus the Role associative array in JavaScript code allows us to search a role by Id.
 
 ### Examples
 
-Example of `ReadToDictionary` and `ReadToDictionary` extensions in repository methods on the Base level:
+Example of `ReadToDictionary` and `ReadAsDictionary` extensions in repository methods on the Base level:
 
 ```C#
 public class Repository: RepositoryBase
@@ -102,7 +102,7 @@ public class Repository: RepositoryBase
 }
 ```
 
-Example of `ReadToDictionary` and `ReadToDictionary` extensions in repository methods on the Command level:
+Example of `ReadToDictionary` and `ReadAsDictionary` extensions in repository methods on the Command level:
 
 ```C#
 public class Repository: RepositoryBase
@@ -153,7 +153,7 @@ public class Repository: RepositoryBase
 }
 ```
 
-Example of `ReadToDictionary` and `ReadToDictionary` extensions in repository methods on the Reader level:
+Example of `ReadToDictionary` and `ReadAsDictionary` extensions in repository methods on the Reader level:
 
 ```C#
 public class Repository: RepositoryBase

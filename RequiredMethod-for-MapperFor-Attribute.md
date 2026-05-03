@@ -1,6 +1,6 @@
-The MappingManager looks for the methods by theirs names: CreateObject, CreateObjectRow, CreateDataTable and CreateDataRow. It is not necessary to include all four reserved methods. If the object is "read only", a Mapper for it may have CreateObject method only.
+The MappingManager looks for the methods by their names: CreateObject, CreateObjectRow, CreateDataTable and CreateDataRow. It is not necessary to include all four reserved methods. If the object is "read only", a Mapper for it may have CreateObject method only.
 
-Because of Mappers are static and the only link to the target class is the MapperFor attribute, the compiller does not throws any errors if it does not find a method with the reserved name.
+Because Mappers are static and the only link to the target class is the MapperFor attribute, the compiler does not raise any errors if it cannot find a method with the reserved name.
 
 To make sure the MappingManager checks for the existing of a certain method, the MapperFor attribute may have additional parameter of RequiredMethod enum:
 
@@ -22,4 +22,4 @@ Examples:
 [MapperFor(typeof(User), RequiredMethod.CreateObject, RequiredMethod.BothForDataTable )]
 ```
 
-In that case, should the required method is not found, the MappingManager throws NullReferenceException on the first call of any mapper.
+In that case, should the required method not be found, the MappingManager throws NullReferenceException on the first call of any mapper.

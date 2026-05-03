@@ -1,11 +1,11 @@
 The `RepositoryBase` constructor:
 * finds a connection string,
 * creates an `SqlConnection` leaving it closed,
-* assignes the `SqlConnection` to its public `Connection` property.
+* assigns the `SqlConnection` to its public `Connection` property.
 
 So if your repository is inherited from the `RepositoryBase` and when you create a repository method, it has an access to the existing but closed `Connection`.
 
-The are three methods in `RepositoryBase` that allow to initiate a `SqlCommand` and pass it as a parameter to `Func` or `Action`:
+There are three methods in `RepositoryBase` that allow to initiate a `SqlCommand` and pass it as a parameter to `Func` or `Action`:
 
 | Sync methods                                |
 |:------------------------------------------- |

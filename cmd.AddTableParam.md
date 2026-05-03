@@ -1,9 +1,9 @@
 `cmd.AddTableParam` is SqlCommand extension method which:
-* takes `IEnumarable<T>` collection as parameter,
+* takes `IEnumerable<T>` collection as parameter,
 * creates ADO.NET DataTable,
 * populates the DataTable with data from the collection,
-* creates SqlParemeter with SqlDbType.Structured type,
-* add this parameter to the calling command. 
+* creates SqlParameter with SqlDbType.Structured type,
+* adds this parameter to the calling command. 
 
 To ensure that a stored procedure is able to get the data from table valued parameter, your database MUST have a corresponding [user-defined table type](https://github.com/lobodava/artisan-orm/wiki/User-Defined-Table-Types) created in advance.
 
@@ -69,7 +69,7 @@ public void SaveUsers(IList<User> users)
 }
 ```
 
-If to omit the list of column names, then the columns will be created based on the found public, non static, simple properties, which has `get` method. 
+If you omit the list of column names, the columns will be created from the type's public, non-static, simple properties that have a `get` method. 
 
 
 ***

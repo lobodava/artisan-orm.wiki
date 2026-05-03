@@ -12,7 +12,7 @@ var childRecords  = reader.ReadToList<ChildRecord>();
 
 Every Read extension has optional parameter ```bool getNextResult = true```, so if it is required to stay on the current result set after reading, the call of NextResult() can be cancelled.
 
-SqlDataReader extentions for data reading:
+SqlDataReader extensions for data reading:
 
 * `To` extensions which use the [Mappers](https://github.com/lobodava/artisan-orm/wiki/Mappers):
     * `reader.ReadTo<T>`

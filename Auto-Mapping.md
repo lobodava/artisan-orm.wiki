@@ -7,4 +7,4 @@ The `ReadAs` methods use auto-mapping based on the expression trees compilation.
 * The composite key consists of the `SqlCommand` text and the full name of target object type.
 * Therefore every next `SqlDataReader` read uses compiled and cached mapping delegate.
 
-So auto-mapping performance is almost the same as the performance of handwritten mappers.    
+So auto-mapping performance is almost the same as the performance of handwritten mappers.

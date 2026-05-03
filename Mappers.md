@@ -2,8 +2,8 @@ Mappers in Artisan.Orm are static classes decorated with ```MapperFor``` attribu
 
 Here is the mapper for ```User``` type:
 ```C#
-[MapperFor(typeof(User)]
-public static class UserMapper   -- Name of a class does not matter
+[MapperFor(typeof(User))]
+public static class UserMapper   // Name of a class does not matter
 {
 ```
 
@@ -109,7 +109,7 @@ public static Object[] CreateDataRow(User obj)
 
 `CreateDataRow` is the right place to:
 * assign Negative Identity for Id of new objects,
-* propagate an object Id value to child items in its collections to make a link for a forign key,
+* propagate an object Id value to child items in its collections to make a link for a foreign key,
 * assign integer ParentId from Parent object, 
 * control and change data before it gets to a table valued parameter
 
