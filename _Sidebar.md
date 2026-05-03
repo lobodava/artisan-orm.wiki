@@ -35,5 +35,12 @@
 * [MergeJoin](https://github.com/lobodava/artisan-orm/wiki/MergeJoin)
 * [Streaming with IAsyncEnumerable](https://github.com/lobodava/artisan-orm/wiki/Streaming-Async-Enumerable)
 
+**Reference**
+* [Output Parameters](https://github.com/lobodava/artisan-orm/wiki/Output-Parameters)
+* [JSON Parameters (NET6+)](https://github.com/lobodava/artisan-orm/wiki/Json-Parameters-NET6)
+* [DateOnly / TimeOnly (NET6+)](https://github.com/lobodava/artisan-orm/wiki/DateOnly-TimeOnly-NET6)
+
 **Patterns & integration**
 * [Using Artisan.Orm in ASP.NET Core](https://github.com/lobodava/artisan-orm/wiki/Using-Artisan-in-ASP.NET-Core)
+* [Testing Your Repository](https://github.com/lobodava/artisan-orm/wiki/Testing-Your-Repository)
+* [Performance Notes](https://github.com/lobodava/artisan-orm/wiki/Performance-Notes)
