@@ -1,141 +1,127 @@
-In order to start working with Artisan.Orm:
+To start using Artisan.Orm:
 
-1. Install the [NuGet package](https://www.nuget.org/packages/Artisan.ORM/) or add [Artisan.Orm](https://github.com/lobodava/artisan-orm/tree/master/Artisan.Orm) project to your solution. 
+1. Install the [NuGet package](https://www.nuget.org/packages/Artisan.ORM/), or add the [Artisan.Orm](https://github.com/lobodava/artisan-orm/tree/master/Artisan.Orm) project to your solution.
 
-2. Make sure that your Web.Config (or App.config) file contains the `connectionStrings` section.
+2. Add the connection string to your configuration. For modern .NET (.NET 6 / 8 / 10):
 
-    ```xml
-    <configuration>
-      <connectionStrings>
-        <add name="DatabaseConnection" 
-             connectionString="Data Source=.\SQLEXPRESS;Initial Catalog=Artisan;Integrated Security=True;Trust Server Certificate=True;" />
-      </connectionStrings>
-    </configuration> 
+    ```json
+    // appsettings.json
+    {
+      "ConnectionStrings": {
+        "DatabaseConnection": "Data Source=.\\SQLEXPRESS;Initial Catalog=Artisan;Integrated Security=True;TrustServerCertificate=True;"
+      }
+    }
     ```
 
-3. Create your repository class inheriting it from the `Artisan.Orm.RepositoryBase`:
+    For .NET Framework, use the `<connectionStrings>` section in `Web.config` or `App.config` and read it through `ConfigurationManager`.
+
+    See [About Connection Strings](About-Connection-Strings) for environment-specific overrides, user secrets, and connection pooling notes.
+
+3. Create a repository class deriving from `Artisan.Orm.RepositoryBase`. The base class takes the connection string explicitly:
 
     ```C#
     using Artisan.Orm;
 
-    public class Repository: RepositoryBase
+    public class UserRepository : RepositoryBase
     {
-
+        public UserRepository(string connectionString) : base(connectionString) { }
     }
     ```
 
-    Note that if the connection string name in Web.Config (or App.config) file is `"DatabaseConnection"` then you can skip the constructor for the repository. That `"DatabaseConnection"` connection string will be used by default.
+    When the repository is instantiated, `RepositoryBase` creates a `SqlConnection` and leaves it closed. The connection is opened on demand by `Read*` / `Execute*` methods and closed back when they finish.
 
-    If your connection string has another name or you have several connection strings, then the connection string name or connection string itself can be passed as a parameter to the base:
-
-    ```C#
-    public class Repository: RepositoryBase
-    {
-        public Repository () : base ("AnotherConnection") {}
-
-        /* or
-   
-        private string connectionString = @"Data Source=.\SQLEXPRESS;Initial Catalog=Artisan;Integrated Security=True;Trust Server Certificate=True;";
-        public Repository () : base (connectionString) {}
-    
-        */
-    }
-    ```
-
-    When the `Repository` class instance is created, the `RepositoryBase` creates an `SqlConnection` leaving it closed.
-
-
-4. Add your repository methods basing then on [RepositoryBase methods for SqlCommand initialization](https://github.com/lobodava/artisan-orm/wiki/RepositoryBase-methods-for-SqlCommand-initialization): 
-
-    For example:
+4. Add your data-access methods on top of [the SqlCommand initialization helpers](RepositoryBase-methods-for-SqlCommand-initialization):
 
     ```C#
-    public User GetUserById(int id)
+    public User? GetUserById(int id)
     {
-        return GetByCommand(cmd =>    // SqlConnection is still closed here
+        return GetByCommand(cmd =>     // SqlConnection is still closed here
         {
-            cmd.UseProcedure("dbo.GetUserById"); // Configuring command with stored procedure name
-            cmd.AddIntParam("@Id", id);          // and parameters 
+            cmd.UseProcedure("dbo.GetUserById");
+            cmd.AddIntParam("@Id", id);
 
-            // SqlCommand extension opens SqlConnection, 
-            // reads data, closes SqlConnection and returns the result.
+            // The cmd.ReadTo extension opens SqlConnection,
+            // reads the data, closes SqlConnection, and returns the result.
             return cmd.ReadTo<User>();
         });
     }
 
-    public void DeleteUser(Int32 userId)
+    public void DeleteUser(int userId)
     {
-        ExecuteCommand(cmd =>  // SqlConnection is closed here
+        ExecuteCommand(cmd =>          // SqlConnection is closed here
         {
-            cmd.UseProcedure("dbo.DeleteUser"); // Configuring command with stored procedure name
-            cmd.AddIntParam("@UserId", userId); // and parameters         
+            cmd.UseProcedure("dbo.DeleteUser");
+            cmd.AddIntParam("@UserId", userId);
         }
-        // Right after command configuration,
-        // ExecuteCommand method opens SqlConnection, 
-        // executes ExecuteNonQueryCommand and closes SqlConnection
-       ); 
+        // After command configuration, ExecuteCommand opens SqlConnection,
+        // executes ExecuteNonQuery, and closes SqlConnection again.
+        );
     }
-
     ```
-   Read more about extension methods provided by Artisan.Orm:
-     * [Read Methods Understanding](https://github.com/lobodava/artisan-orm/wiki/Read-Methods-Understanding)
-     * [SqlCommand Extensions](https://github.com/lobodava/artisan-orm/wiki/SqlCommand-Extensions)
-     * [SqlDataReader Extentions](https://github.com/lobodava/artisan-orm/wiki/SqlDataReader-Extentions)
 
-5. The `RepositoryBase` inherits `IDisposable` interface, so the best way of calling repository methods is within the `using` statement: 
+    Read more about extension methods provided by Artisan.Orm:
+    * [Read Methods Understanding](Read-Methods-Understanding)
+    * [SqlCommand Extensions](SqlCommand-Extensions)
+    * [SqlDataReader Extensions](SqlDataReader-Extentions)
+
+5. **Repository lifetime.** `RepositoryBase` implements `IDisposable` and `IAsyncDisposable`. A repository instance owns one `SqlConnection` and a mutable `Transaction` field, so it is **not safe to share across concurrent operations** — treat one repository as one unit of work. Three idiomatic patterns:
+
+    **ASP.NET Core / DI containers** — register as `Scoped` and inject. The container disposes the repository at the end of the HTTP request automatically.
 
     ```C#
-    User user;
-
-    using (var repository = new Repository())
-    {
-        user = repository.GetUserById(i);
-    }
+    // Program.cs
+    var connStr = builder.Configuration.GetConnectionString("DatabaseConnection")!;
+    builder.Services.AddScoped(_ => new UserRepository(connStr));
     ```
-    
-    Or within ```try catch finally```:
 
     ```C#
-    Repository repository;
-    User user;
+    // Controller
+    public class UsersController : ControllerBase
+    {
+        private readonly UserRepository _repo;
 
-    try 
-    {
-        repository = new Repository();
-        user = repository.GetUserById(i);
-    }
-    catch (Exception ex) 
-    {
-        ...
-    }
-    finally {
-        repository.Dispose();
+        public UsersController(UserRepository repo) => _repo = repo;
+
+        [HttpGet("{id:int}")]
+        public User? Get(int id) => _repo.GetUserById(id);
     }
     ```
 
-    Or to implement `IDisposable` interface in your calling class:
+    See [Using Artisan.Orm in ASP.NET Core](Using-Artisan-in-ASP.NET-Core) for the complete picture: background services, sharing transactions across services in one request, why not `Singleton` / `Transient`.
+
+    **Console apps, scripts, one-off code** — use a `using` statement:
 
     ```C#
-    public class DataService: IDisposable
+    using var repo = new UserRepository(connStr);
+    var user = repo.GetUserById(1);
+    ```
+
+    **Long-running workers without an ambient DI scope** — pull a fresh repository per work item via `IServiceScopeFactory`:
+
+    ```C#
+    public class ImportWorker : BackgroundService
     {
-        private IDisposable repository;
+        private readonly IServiceScopeFactory _scopeFactory;
 
-        public DataService () 
-        {
-            repository = new Repository();
-        }
+        public ImportWorker(IServiceScopeFactory scopeFactory) =>
+            _scopeFactory = scopeFactory;
 
-        ...
-        
-        public void Dispose()
+        protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
-            repository.Dispose();
+            while (!stoppingToken.IsCancellationRequested)
+            {
+                using var scope = _scopeFactory.CreateScope();
+                var repo = scope.ServiceProvider.GetRequiredService<RecordRepository>();
+
+                await repo.ImportNextBatchAsync(stoppingToken);
+                await Task.Delay(TimeSpan.FromMinutes(1), stoppingToken);
+            }
         }
     }
     ```
 
-6. Besides the repository and its methods, it is required to create:
+6. Besides the repository class, you will typically also need:
 
-    * [Mappers](https://github.com/lobodava/artisan-orm/wiki/Mappers) (C#) for each reading/saving type,
-    * [User-defined table types](https://github.com/lobodava/artisan-orm/wiki/User-Defined-Table-Types) (TSQL) for types intended for saving,
-    * [Stored procedures](https://github.com/lobodava/artisan-orm/wiki/Negative-identities-and-object-graph-saving) (TSQL) to read, save and delete objects.
+    * [Mappers](Mappers) (C#) for each type you read or save,
+    * [User-defined table types](User-Defined-Table-Types) (T-SQL) for types you save,
+    * [Stored procedures](Negative-identities-and-object-graph-saving) (T-SQL) to read, save, and delete objects.

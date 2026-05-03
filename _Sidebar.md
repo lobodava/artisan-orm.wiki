@@ -1,5 +1,6 @@
 [Home](https://github.com/lobodava/artisan-orm/wiki)
 
+* [What's New in v4](https://github.com/lobodava/artisan-orm/wiki/Whats-New-in-v4)
 * [The Sample](https://github.com/lobodava/artisan-orm/wiki/The-Sample)
 * [Getting Started](https://github.com/lobodava/artisan-orm/wiki/Getting-Started)
 * [RepositoryBase](https://github.com/lobodava/artisan-orm/wiki/RepositoryBase)
@@ -14,7 +15,7 @@
     * [cmd.AddTableParam](https://github.com/lobodava/artisan-orm/wiki/cmd.AddTableParam)
         * [cmd.AddTableParam for Ids](https://github.com/lobodava/artisan-orm/wiki/cmd.AddTableParam-for-Ids)
         * [cmd.AddTableRowParam](https://github.com/lobodava/artisan-orm/wiki/cmd.AddTableRowParam)
-* [SqlDataReader extensions](https://github.com/lobodava/artisan-orm/wiki/SqlDataReader-extensions)
+* [SqlDataReader extensions](https://github.com/lobodava/artisan-orm/wiki/SqlDataReader-Extentions)
 * [Mappers](https://github.com/lobodava/artisan-orm/wiki/Mappers)
     * [What is ObjectRow?](https://github.com/lobodava/artisan-orm/wiki/What-is-ObjectRow%3F)
     * [What the Mappers are for?](https://github.com/lobodava/artisan-orm/wiki/What-the-Mappers-are-for%3F)
