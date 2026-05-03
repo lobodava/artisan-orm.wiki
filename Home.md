@@ -41,3 +41,17 @@
 * [Code Generation](https://github.com/lobodava/artisan-orm/wiki/Code-Generation)
 
 * [INode Interface and ToTree Methods](https://github.com/lobodava/artisan-orm/wiki/INode-Interface-and-ToTree-Methods)
+
+### v4 features
+
+* [BulkCopy](https://github.com/lobodava/artisan-orm/wiki/BulkCopy)
+
+* [ReadToLists — multi result sets](https://github.com/lobodava/artisan-orm/wiki/ReadToLists-Multi-Result-Sets)
+
+* [MergeJoin](https://github.com/lobodava/artisan-orm/wiki/MergeJoin)
+
+* [Streaming with IAsyncEnumerable](https://github.com/lobodava/artisan-orm/wiki/Streaming-Async-Enumerable)
+
+### Patterns & integration
+
+* [Using Artisan.Orm in ASP.NET Core](https://github.com/lobodava/artisan-orm/wiki/Using-Artisan-in-ASP.NET-Core)
