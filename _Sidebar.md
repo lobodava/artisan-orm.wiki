@@ -44,3 +44,9 @@
 * [Using Artisan.Orm in ASP.NET Core](https://github.com/lobodava/artisan-orm/wiki/Using-Artisan-in-ASP.NET-Core)
 * [Testing Your Repository](https://github.com/lobodava/artisan-orm/wiki/Testing-Your-Repository)
 * [Performance Notes](https://github.com/lobodava/artisan-orm/wiki/Performance-Notes)
+
+**Background reading** *(long-form articles)*
+* [1. Object Graph Saving](https://github.com/lobodava/artisan-orm/blob/version-4.x.x/articles/01-object-graph-saving.md)
+* [2. Artisan.Orm — Reinventing the Wheel](https://github.com/lobodava/artisan-orm/blob/version-4.x.x/articles/02-artisan-orm.md)
+* [3. The Artisan Way of Data Reply](https://github.com/lobodava/artisan-orm/blob/version-4.x.x/articles/03-data-reply.md)
+* [4. Id-ParentId & HierarchyId](https://github.com/lobodava/artisan-orm/blob/version-4.x.x/articles/04-hierarchyid-combination.md)

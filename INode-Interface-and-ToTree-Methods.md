@@ -1,5 +1,7 @@
 Hierarchical data — folder trees, organisation charts, comment threads, BOMs — is naturally stored in SQL as a flat table with `Id` / `ParentId` (or via `hierarchyid`). Artisan.Orm has built-in support for reading such tables and re-assembling them into a tree of objects in one step.
 
+> **Background reading.** This page is the API reference. For the long-form story of the Id-ParentId + `hierarchyid` combined approach — including the schema design, the recursive CTE, and the trade-offs — see the re-published article: [Combination of Id-ParentId and HierarchyId Approaches to Hierarchical Data](https://github.com/lobodava/artisan-orm/blob/version-4.x.x/articles/04-hierarchyid-combination.md).
+
 ### The `INode<T>` contract
 
 ```C#
@@ -136,7 +138,7 @@ For very deep or very wide hierarchies, the SQL Server [`hierarchyid`](https://l
 * Add a `hierarchyid` column for fast subtree queries (`<descendant_of>`, `<>`, range scans on a hierarchical index).
 * `order by` the `hierarchyid` column to get pre-order rows that satisfy `hierarchicallySorted: true`.
 
-For more detail see the CodeProject article: [Combination of Id-ParentId and HierarchyId Approaches to Hierarchical Data](https://www.codeproject.com/Articles/1192607/Combination-of-Id-ParentId-and-HierarchyId-Approaches).
+The full design — schema, indexing strategy, and how the two representations stay in sync — is covered in the re-published article: [Combination of Id-ParentId and HierarchyId Approaches to Hierarchical Data](https://github.com/lobodava/artisan-orm/blob/version-4.x.x/articles/04-hierarchyid-combination.md).
 
 ### Working example in the test suite
 
