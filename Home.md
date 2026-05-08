@@ -70,14 +70,14 @@
 
 ### Background reading
 
-The articles below are the long-form narrative behind Artisan.Orm — the *why* and the *how it evolved*. Originally published on CodeProject between 2016 and 2021, re-published here under [CC-BY-SA-4.0](https://github.com/lobodava/artisan-orm/blob/version-4.x.x/articles/LICENSE) after CodeProject went read-only in late 2024.
+The articles below are the long-form narrative behind Artisan.Orm — the *why* and the *how it evolved*. Originally published on CodeProject between 2016 and 2021, re-published here under [CC-BY-SA-4.0](https://github.com/lobodava/artisan-orm/blob/master/articles/LICENSE) after CodeProject went read-only in late 2024.
 
-* [1. How to Save an Object Graph in Master-Detail Relationship with One Stored Procedure](https://github.com/lobodava/artisan-orm/blob/version-4.x.x/articles/01-object-graph-saving.md) — pairs with *Negative identities and object graph saving*.
+* [1. How to Save an Object Graph in Master-Detail Relationship with One Stored Procedure](https://github.com/lobodava/artisan-orm/blob/master/articles/01-object-graph-saving.md) — pairs with *Negative identities and object graph saving*.
 
-* [2. Artisan.Orm — How to Reinvent the Wheel](https://github.com/lobodava/artisan-orm/blob/version-4.x.x/articles/02-artisan-orm.md) — the origin story of the library.
+* [2. Artisan.Orm — How to Reinvent the Wheel](https://github.com/lobodava/artisan-orm/blob/master/articles/02-artisan-orm.md) — the origin story of the library.
 
-* [3. The Artisan Way of Data Reply](https://github.com/lobodava/artisan-orm/blob/version-4.x.x/articles/03-data-reply.md) — pairs with *Artisan Way of DataReply*.
+* [3. The Artisan Way of Data Reply](https://github.com/lobodava/artisan-orm/blob/master/articles/03-data-reply.md) — pairs with *Artisan Way of DataReply*.
 
-* [4. Combination of Id-ParentId and HierarchyId Approaches to Hierarchical Data](https://github.com/lobodava/artisan-orm/blob/version-4.x.x/articles/04-hierarchyid-combination.md) — pairs with *INode Interface and ToTree Methods*.
+* [4. Combination of Id-ParentId and HierarchyId Approaches to Hierarchical Data](https://github.com/lobodava/artisan-orm/blob/master/articles/04-hierarchyid-combination.md) — pairs with *INode Interface and ToTree Methods*.
 
-See [`articles/README.md`](https://github.com/lobodava/artisan-orm/blob/version-4.x.x/articles/README.md) in the main repo for the full index.
+See [`articles/README.md`](https://github.com/lobodava/artisan-orm/blob/master/articles/README.md) in the main repo for the full index.

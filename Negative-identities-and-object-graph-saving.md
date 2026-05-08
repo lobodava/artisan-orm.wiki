@@ -1,4 +1,4 @@
-> **Background reading.** This page is a quick reference for the negative-identities + MERGE-with-translation-tables technique. The full long-form story behind it — *why* the problem is hard, *how* the pattern was found, and *which* trade-offs it makes — is in the re-published article: [How to Save an Object Graph in Master-Detail Relationship with One Stored Procedure](https://github.com/lobodava/artisan-orm/blob/version-4.x.x/articles/01-object-graph-saving.md).
+> **Background reading.** This page is a quick reference for the negative-identities + MERGE-with-translation-tables technique. The full long-form story behind it — *why* the problem is hard, *how* the pattern was found, and *which* trade-offs it makes — is in the re-published article: [How to Save an Object Graph in Master-Detail Relationship with One Stored Procedure](https://github.com/lobodava/artisan-orm/blob/master/articles/01-object-graph-saving.md).
 
 ### Object graph from web client
 
@@ -459,4 +459,4 @@ See also full examples of:
 * [negative identities](https://github.com/lobodava/artisan-orm/blob/master/Artisan.Orm/NegativeIdentity.cs)
 * [repository](https://github.com/lobodava/artisan-orm/blob/master/Tests/DAL/GrandRecords/Repository.cs)
 * [repository tests](https://github.com/lobodava/artisan-orm/blob/master/Tests/GrandRecordRepositoryTest.cs)
-* Background reading (long-form): [How to Save an Object Graph in Master-Detail Relationship with One Stored Procedure](https://github.com/lobodava/artisan-orm/blob/version-4.x.x/articles/01-object-graph-saving.md)
+* Background reading (long-form): [How to Save an Object Graph in Master-Detail Relationship with One Stored Procedure](https://github.com/lobodava/artisan-orm/blob/master/articles/01-object-graph-saving.md)

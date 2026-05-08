@@ -46,7 +46,7 @@
 * [Performance Notes](https://github.com/lobodava/artisan-orm/wiki/Performance-Notes)
 
 **Background reading** *(long-form articles)*
-* [1. Object Graph Saving](https://github.com/lobodava/artisan-orm/blob/version-4.x.x/articles/01-object-graph-saving.md)
-* [2. Artisan.Orm — Reinventing the Wheel](https://github.com/lobodava/artisan-orm/blob/version-4.x.x/articles/02-artisan-orm.md)
-* [3. The Artisan Way of Data Reply](https://github.com/lobodava/artisan-orm/blob/version-4.x.x/articles/03-data-reply.md)
-* [4. Id-ParentId & HierarchyId](https://github.com/lobodava/artisan-orm/blob/version-4.x.x/articles/04-hierarchyid-combination.md)
+* [1. Object Graph Saving](https://github.com/lobodava/artisan-orm/blob/master/articles/01-object-graph-saving.md)
+* [2. Artisan.Orm — Reinventing the Wheel](https://github.com/lobodava/artisan-orm/blob/master/articles/02-artisan-orm.md)
+* [3. The Artisan Way of Data Reply](https://github.com/lobodava/artisan-orm/blob/master/articles/03-data-reply.md)
+* [4. Id-ParentId & HierarchyId](https://github.com/lobodava/artisan-orm/blob/master/articles/04-hierarchyid-combination.md)

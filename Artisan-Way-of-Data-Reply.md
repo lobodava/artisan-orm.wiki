@@ -1,6 +1,6 @@
 The `DataReply` pattern lets a stored procedure communicate **business-logic outcomes** — validation failures, "not found", "conflict", "unauthorized" — back to the application layer in a structured way, distinct from infrastructure errors (timeouts, deadlocks, network issues). The procedure prepends one extra result set with a status code, optionally followed by validation messages, and only then returns the actual data.
 
-Originally introduced in Artisan.Orm 1.1. For the long-form design rationale and the evolution of the pattern, see the re-published article: [The Artisan Way of Data Reply](https://github.com/lobodava/artisan-orm/blob/version-4.x.x/articles/03-data-reply.md).
+Originally introduced in Artisan.Orm 1.1. For the long-form design rationale and the evolution of the pattern, see the re-published article: [The Artisan Way of Data Reply](https://github.com/lobodava/artisan-orm/blob/master/articles/03-data-reply.md).
 
 ### The wire format
 
@@ -115,4 +115,4 @@ See also:
 * [`DataReply.cs`](https://github.com/lobodava/artisan-orm/blob/master/Artisan.Orm/DataReply.cs)
 * [`DataReplyException.cs`](https://github.com/lobodava/artisan-orm/blob/master/Artisan.Orm/DataReplyException.cs)
 * [Negative identities and object graph saving](Negative-identities-and-object-graph-saving) — typical SaveUser-style procedures that benefit from DataReply
-* Background reading (long-form): [The Artisan Way of Data Reply](https://github.com/lobodava/artisan-orm/blob/version-4.x.x/articles/03-data-reply.md)
+* Background reading (long-form): [The Artisan Way of Data Reply](https://github.com/lobodava/artisan-orm/blob/master/articles/03-data-reply.md)
