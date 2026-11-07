@@ -1,10 +1,13 @@
 ### Welcome to Artisan.Orm documentation wiki!
 
+* [Preparing for 4.1.0](https://github.com/lobodava/artisan-orm/wiki/Whats-New-in-v4.1)
+
 * [What's New in v4](https://github.com/lobodava/artisan-orm/wiki/Whats-New-in-v4)
 
 * [The Sample](https://github.com/lobodava/artisan-orm/wiki/The-Sample)
 
 * [Getting Started](https://github.com/lobodava/artisan-orm/wiki/Getting-Started)
+    * [Claude Code skill](https://github.com/lobodava/artisan-orm/wiki/Claude-Code-Skill)
 
 * [RepositoryBase](https://github.com/lobodava/artisan-orm/wiki/RepositoryBase)
     * [SqlCommand Initialization](https://github.com/lobodava/artisan-orm/wiki/RepositoryBase-methods-for-SqlCommand-initialization)
@@ -27,6 +30,7 @@
     * [What is ObjectRow?](https://github.com/lobodava/artisan-orm/wiki/What-is-ObjectRow%3F)
     * [What the Mappers are for?](https://github.com/lobodava/artisan-orm/wiki/What-the-Mappers-are-for%3F)
     * [RequiredMethod for MapperFor Attribute](https://github.com/lobodava/artisan-orm/wiki/RequiredMethod-for-MapperFor-Attribute)
+    * [Compile-time mapper validation (Roslyn)](https://github.com/lobodava/artisan-orm/wiki/Compile-time-Mapper-Validation)
     * [Auto-Mapping](https://github.com/lobodava/artisan-orm/wiki/Auto-Mapping)
     * [Inline Mappers](https://github.com/lobodava/artisan-orm/wiki/Inline-Mappers)
 

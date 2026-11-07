@@ -1,4 +1,4 @@
-A stored procedure that returns several `select` result sets is faster than firing several procedures back-to-back: one round trip, one connection acquisition, one query plan compilation. `ReadToLists<T1, T2[, T3[, T4]]>` reads such a procedure into a typed C# tuple of lists.
+A stored procedure that returns several `select` result sets can reduce round trips compared with separate calls. It uses one command/reader; performance and query-plan behavior still depend on the statements and workload. `ReadToLists<T1, T2[, T3[, T4]]>` reads such a procedure into a typed C# tuple of lists.
 
 Added in v4 — see [What's New in v4](Whats-New-in-v4).
 
@@ -22,7 +22,7 @@ as
 begin
     set nocount on;
 
-    select Id, Login, Name, Email from dbo.Users    order by Id;
+    select Id, Login, Name, Email, RowVersion from dbo.Users order by Id;
     select Id, Code, Name         from dbo.Roles    order by Id;
 end;
 ```
@@ -60,7 +60,7 @@ public (IList<GrandRecord>, IList<Record>, IList<ChildRecord>, IList<RecordType>
 
 ### Mapper or `createFunc`?
 
-By default each `Tn` is read with its registered `[MapperFor]` mapper. For one-off shapes that don't have a mapper, pass explicit `createFunc` lambdas — only available on the command-level extension method (not the `RepositoryBase` shortcut):
+By default complex `Tn` entities use their registered `[MapperFor]` mapper; supported simple scalar types read column 0 without a mapper. For one-off shapes that don't have a mapper, pass explicit `createFunc` lambdas — only available on the command-level extension method (not the `RepositoryBase` shortcut):
 
 ```C#
 using var cmd = repo.CreateCommand("dbo.GetIdsAndNames");
@@ -69,6 +69,8 @@ var (ids, names) = cmd.ReadToLists<int, string>(
     createFunc1: dr => dr.GetInt32(0),
     createFunc2: dr => dr.GetString(0));
 ```
+
+For the source being prepared for 4.1.0, each supplied factory is honored independently, including scalar/nullable outputs and SQL NULL in column zero. Its implementation may read a different column or supply a replacement value. Without a factory, the normal registered-mapper or scalar path applies. The synchronous and asynchronous multi-result overloads use the same projection contract; see [Inline Mappers](Inline-Mappers).
 
 ### Async + `CancellationToken`
 
@@ -91,14 +93,16 @@ The `T1, T2, T3` and `T1, T2, T3, T4` overloads follow the same shape.
 A common pattern: read parent and child tables in one trip, then wire up navigation properties without a `GroupJoin` Dictionary allocation.
 
 ```sql
--- Stored procedure must return both lists sorted by the join key.
+-- Return details only for selected masters, in their traversal order.
 create procedure dbo.GetGrandRecordsWithRecords
 as
 begin
     set nocount on;
 
     select * from dbo.GrandRecords order by Id;
-    select * from dbo.Records      order by GrandRecordId;
+    select r.* from dbo.Records r
+    inner join dbo.GrandRecords gr on gr.Id = r.GrandRecordId
+    order by gr.Id, r.Id;
 end;
 ```
 
@@ -116,7 +120,7 @@ grandRecords.MergeJoin(
     (gr, r) => { r.GrandRecord = gr; gr.Records.Add(r); });
 ```
 
-See [MergeJoin](MergeJoin) for the full algorithm and three-level graph examples.
+Every detail must belong to a returned master. `MergeJoin` does not skip orphan details; an unmatched detail can block later matches. See [MergeJoin](MergeJoin) for full traversal-order requirements, including three-level graphs.
 
 ### Implementation note
 

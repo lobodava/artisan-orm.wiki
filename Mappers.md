@@ -1,11 +1,6 @@
-Mappers in Artisan.Orm are static classes decorated with ```MapperFor``` attribute.
+Mappers in Artisan.Orm are classes decorated with the `MapperFor` attribute. The conventional form is a static mapper class with public static methods; the class name does not matter. Keep one mapper registration per entity type. Use `Microsoft.Data.SqlClient.SqlDataReader` with Artisan.Orm.
 
-Here is the mapper for ```User``` type:
-```C#
-[MapperFor(typeof(User))]
-public static class UserMapper   // Name of a class does not matter
-{
-```
+The method fragments below belong inside one `UserMapper` class decorated with `[MapperFor(typeof(User), RequiredMethod.All)]` when all four methods are provided. For a read-only mapper, include only `CreateObject` and request `RequiredMethod.CreateObject`. See [RequiredMethod](RequiredMethod-for-MapperFor-Attribute) for other combinations and [compile-time mapper validation (Roslyn)](Compile-time-Mapper-Validation) for how the analyzer checks that contract in the editor and during builds.
 
 Mapper methods work for two directions and each may have two static methods with reserved names:
 
@@ -34,7 +29,9 @@ public static User CreateObject(SqlDataReader dr)
 }
 ```
 
-The order and quantity of columns correspond to the `select` statement:
+The reader ordinals and getter types must match the actual SELECT columns; C# property declaration order does not establish this contract. This example assumes all four columns are non-null. For a nullable column, use `IsDBNull` or its nullable getter, such as `GetStringNullable`, and preserve the application's null semantics.
+
+The SELECT for this mapper is:
 
 ```SQL
 select Id, Login, Name, Email from dbo.Users;
@@ -68,11 +65,11 @@ public static ObjectRow CreateObjectRow(SqlDataReader dr)
 
 public static DataTable CreateDataTable()
 {
-    return new DataTable("UserTableType")
-        .AddColumn< Int32  >( "Id"     )
-        .AddColumn< String >( "Login"  )
-        .AddColumn< String >( "Name"   )
-        .AddColumn< String >( "Email"  );
+    return new DataTable("dbo.UserTableType")
+        .AddColumn< Int32  >( "Id",    isNullable: false )
+        .AddColumn< String >( "Login", isNullable: false )
+        .AddColumn< String >( "Name",  isNullable: false )
+        .AddColumn< String >( "Email", isNullable: false );
 }
 ```
 
@@ -107,11 +104,13 @@ public static Object[] CreateDataRow(User obj)
 }
 ```
 
-`CreateDataRow` is the right place to:
+Assigning a negative ID when `Id == 0` is an optional graph-saving convention used by this sample, not a requirement for every mapper or SQL schema. If existing mappers prepare a graph during conversion, `CreateDataRow` can:
 * assign Negative Identity for Id of new objects,
 * propagate an object Id value to child items in its collections to make a link for a foreign key,
 * assign integer ParentId from Parent object, 
-* control and change data before it gets to a table valued parameter
+* control and change data before it gets to a table valued parameter.
+
+When these callbacks change parent IDs or child foreign keys, materialize parent TVPs before child TVPs. `AddTableParam` converts the collection immediately; it does not assign identities or propagate relationships by itself. Alternatively, prepare the graph explicitly before creating any TVPs.
 
 
 ### Examples

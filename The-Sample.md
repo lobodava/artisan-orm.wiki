@@ -1,3 +1,5 @@
+> **Historical walkthrough.** This page preserves an earlier standalone User/TVP/procedure example. For the source being prepared for 4.1.0, use the current [User mapper](https://github.com/lobodava/artisan-orm/blob/master/Tests/DAL/Users/Models/User.cs), [repository](https://github.com/lobodava/artisan-orm/blob/master/Tests/DAL/Users/Repository.cs), and matching SQL types/procedures together. The current save call sends both `@User` and `@RoleIds`, consumes a DataReply status header, and returns the saved User. It requires an explicit repository connection string. The historical `ExecuteCommand` save and parameterless repository below are not a drop-in replacement for that contract. See [DataReply](Artisan-Way-of-Data-Reply) and [4.1.0 guidance](Whats-New-in-v4.1).
+
 Let's say we have database tables `Users` and `UserRoles` (TSQL):
 
 ```C#

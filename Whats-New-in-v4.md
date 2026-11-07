@@ -1,10 +1,12 @@
-Artisan.Orm 4.0 is a multi-targeting refresh of the library. Existing 1.x / 2.x / 3.x code keeps working — most of the changes are additive — but there are two configuration changes worth knowing about up front, and a sizable list of new APIs.
+Artisan.Orm 4.0 is a multi-targeting refresh of the library. Most API additions are additive, but check target-framework compatibility and the configuration changes below when migrating an older application. The subsequent fixes and migration guidance are documented in [Preparing for 4.1.0](Whats-New-in-v4.1).
 
 ### Targets
 
-* `netstandard2.1` — .NET Core 3.1 (EOL), Mono, Unity, Xamarin
-* `net8.0` — .NET 6 / 7 / 8 / 9
-* `net10.0` — current LTS
+* `netstandard2.1` — compatible .NET Standard 2.1 consumers, including .NET 6 and .NET 7
+* `net8.0` — .NET 8 and later compatible consumers
+* `net10.0` — .NET 10 and later compatible consumers
+
+A .NET 6/7 application cannot reference the `net8.0` assembly; it uses the compatible `netstandard2.1` asset. .NET Framework does not support .NET Standard 2.1; applications remaining on .NET Framework need the older compatible package line (2.x).
 
 `DateOnly` / `TimeOnly` and `System.Text.Json`-based JSON parameters are gated behind `#if NET6_0_OR_GREATER` and only available on the `net8.0` / `net10.0` targets.
 
@@ -64,10 +66,19 @@ Async siblings added for previously sync-only APIs: `ReadToTreeAsync`, `ReadToTr
 * `RecordTypeMapper.CreateObject(SqlDataReader)` standalone wrapper — was reading the wrong column ordinal when called outside a parent mapper context. Fixed.
 * `ExecuteCommandAsync` — fixed sync-over-async issue in the connection close path that could deadlock under tight ASP.NET Core thread-pool pressure.
 
-### Dependency updates
+### Dependency updates in the initial v4 refresh
 
-* `Microsoft.Data.SqlClient` — bumped to 7.0.1
-* `Microsoft.SourceLink.GitHub` — bumped to 10.0.203 (deterministic builds, debug-step into source)
+The initial v4 refresh used `Microsoft.Data.SqlClient` 7.0.1 and an explicit `Microsoft.SourceLink.GitHub` 10.0.203 reference. The current working tree has subsequent changes below; consult the package actually installed when reproducing an older release.
+
+### Changes being prepared for 4.1.0
+
+The complete [4.1.0 overview](Whats-New-in-v4.1) covers corrected read factories, external transaction ownership, cache isolation, sample hierarchy SQL, and graph-ordering/deadlock guidance. The updates are recorded in the 4.1.0 section of [CHANGELOG.md](https://github.com/lobodava/artisan-orm/blob/master/CHANGELOG.md). They are not a claim that an already downloaded v4 package includes them.
+
+* A repository [Claude Code skill](Claude-Code-Skill) provides guidance and examples for applications using Artisan.Orm. It targets the planned 4.1.0 contract and includes verification scenarios.
+* `trimToNull` now applies its returned value in all four variable-length string parameter helpers. Sized helpers also apply `truncate`; trimming precedes truncation or length validation. See [AddParam extensions](https://github.com/lobodava/artisan-orm/wiki/SqlCommand-%22AddParam%22-extensions).
+* `CheckForDataReplyException` accepts an explicit `Ok` status and advances directly to payload. See [DataReply](Artisan-Way-of-Data-Reply).
+* Mapper requirements are also checked by the bundled Roslyn analyzer (`ART001`–`ART007`). Its compiler host needs Roslyn 4.8 or later; runtime checks remain. `AllMain` now requires `CreateObject`, `CreateDataTable`, and `CreateDataRow` consistently. See [RequiredMethod](RequiredMethod-for-MapperFor-Attribute) and [compile-time mapper validation (Roslyn)](Compile-time-Mapper-Validation).
+* `Microsoft.Data.SqlClient` is updated to 7.1.1, vulnerable PKCS dependencies are patched, and SourceLink is supplied by the .NET SDK instead of an explicit SourceLink package. Current build versions are specified in the project files and `global.json`.
 
 ***
 

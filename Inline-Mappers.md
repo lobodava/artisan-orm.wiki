@@ -1,4 +1,4 @@
-All `ReadTo*` methods accept a `Func<SqlDataReader, T>` parameter, so besides registered `[MapperFor]` mappers and reflection-based [auto-mapping](Auto-Mapping), you can pass a one-off lambda inline.
+The command and reader `ReadTo*` APIs provide overloads accepting a `Func<SqlDataReader, T>`, alongside registered `[MapperFor]` mappers and reflection-based [auto-mapping](Auto-Mapping). Check the particular overload: not every repository shortcut exposes the same arguments.
 
 This is useful for:
 
@@ -37,9 +37,23 @@ var user = cmd.ReadTo(dr => new User
 The same pattern works for list-returning methods:
 
 ```C#
-IList<(int Id, string Code)> roles = cmd.ReadToList(dr =>
+IList<(byte Id, string Code)> roles = cmd.ReadToList(dr =>
     (Id: dr.GetByte(0), Code: dr.GetString(1)));
 ```
+
+### Scalar projections and SQL NULL in 4.1.0
+
+In the source being prepared for 4.1.0, a supplied factory controls every row actually read, including scalar and nullable outputs. SQL NULL in column zero does not bypass it. The factory chooses the source columns and handles null substitution itself:
+
+```csharp
+using var cmd = repo.CreateCommand("SELECT CAST(NULL AS int) AS Ignored, 7 AS Value;");
+IList<int> values = cmd.ReadToList(row => row.GetInt32(1) + 100);
+// values contains 107: the factory reads column one despite NULL in column zero.
+```
+
+The same contract applies to the corresponding list, array, enumerable, async-stream, and multi-result factory overloads. An empty result produces no factory calls. A single-row `ReadTo` still returns `default(T)` when no row exists. Without an explicit factory, supported simple types continue to use the normal column-zero scalar path.
+
+The factory contract is independent of the C# model's property names or order. Registered manual mappers have the same freedom to define the application's mapping. See [ReadProjectionRegressionTest.cs](https://github.com/lobodava/artisan-orm/blob/master/Tests/Tests/ReadProjectionRegressionTest.cs) for SQL NULL and scalar/nullable projection regressions.
 
 ### When to switch to a registered `[MapperFor]`
 
@@ -47,7 +61,7 @@ If the same shape is read in more than one or two places, move it to a [register
 
 ### Performance
 
-Inline mappers compile to a normal C# delegate at the call site — there is no reflection, no expression-tree machinery, and no caching, so they are as fast as hand-written `[MapperFor]` ones. The only "cost" is that they live with the call, not with the type.
+Inline mappers compile to normal C# delegates. The supplied factory avoids registered-mapper discovery and expression-tree construction for that projection. Its per-row cost depends on the code inside the delegate; measure allocations and conversions when they matter.
 
 ***
 

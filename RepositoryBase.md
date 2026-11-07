@@ -1,4 +1,4 @@
-`RepositoryBase` is the base class for your custom repository classes. It owns a single `SqlConnection` (created in the constructor and disposed when the repository is disposed) plus an optional ambient `SqlTransaction` that gets attached to every command issued by inherited methods.
+`RepositoryBase` is the base class for custom repositories. It uses one `SqlConnection` and attaches its current `SqlTransaction` to commands created by inherited methods. In the source being prepared for 4.1.0, connection ownership depends on the constructor: a connection-string repository owns its new connection; a repository constructed with an external transaction borrows that transaction's existing connection.
 
 ```C#
 public class UserRepository : RepositoryBase
@@ -9,7 +9,7 @@ public class UserRepository : RepositoryBase
 
 ### What it gives you
 
-* **Connection management** — the underlying `SqlConnection` is created closed and opened on demand by individual `Read*` / `Execute*` methods, then closed back. The connection is reused across calls and disposed when the repository is disposed.
+* **Connection management**: an owned `SqlConnection` starts closed. Individual read/execute operations open it when necessary and close it if they opened it. A borrowed transaction uses its already-open connection. Repository disposal disposes owned resources and only detaches borrowed resources.
 
 * **Three `SqlCommand` initialization entry points** — `GetByCommand`, `RunCommand`, `ExecuteCommand`. See [SqlCommand initialization](RepositoryBase-methods-for-SqlCommand-initialization) for the differences.
 
@@ -21,7 +21,7 @@ public class UserRepository : RepositoryBase
 
 ### Lifetime
 
-A repository instance owns one `SqlConnection` and a mutable `Transaction` field, so it is **not safe to share across concurrent operations**. Treat one repository as one unit of work:
+A repository instance uses one connection and mutable transaction state, so it is **not safe to share across concurrent operations**. Treat one repository as one unit of work:
 
 * **ASP.NET Core / DI containers** — register as `Scoped` and inject. The container disposes the repository at the end of the HTTP request automatically. See [Using Artisan.Orm in ASP.NET Core](Using-Artisan-in-ASP.NET-Core).
 
@@ -36,7 +36,11 @@ public RepositoryBase(string connectionString);
 public RepositoryBase(SqlTransaction? transaction, string connectionString);
 ```
 
-The second overload lets you attach an existing transaction — useful when wiring multiple repositories into the same logical unit of work.
+With a non-null transaction, the second overload uses `transaction.Connection`, even if the supplied connection string describes another server or database. The string remains available as `ConnectionString`; it does not select a new connection in this case. With a null transaction, this overload creates an owned connection just like the first constructor.
+
+The external transaction and connection remain caller-owned. Disposing or asynchronously disposing a borrowing repository does not commit, roll back, close, or dispose either resource. The constructor rejects a completed or disposed transaction whose connection is no longer available. `BeginTransaction*` and `RunInTransaction*` reject an already attached transaction; they are not savepoint helpers. The ownership choice is made by the constructor, so assigning the public `Transaction` property on an independently created repository is not a substitute for this constructor.
+
+For sharing one active transaction between repositories, see the [external-transaction example](Transactions#sharing-an-external-transaction). These fixes describe the upcoming 4.1.0 source contract, not a guarantee about older packages.
 
 ### Public surface
 

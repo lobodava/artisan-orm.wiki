@@ -23,7 +23,9 @@ Use `ReadToList<T>` when:
 | `ReadToAsyncEnumerable<T>`   | Registered `[MapperFor]` mapper, or scalar conversion for simple types. |
 | `ReadAsAsyncEnumerable<T>`   | Auto-mapping (reflection-based, cached).     |
 
-Both exist on `SqlCommand` and `RepositoryBase`.
+Both exist on `SqlCommand`, `RepositoryBase`, and `SqlDataReader`. The command/repository variants own the reader they create. The reader variants use a reader already owned by the caller and do not advance to another result set.
+
+Command and reader overloads can also accept an explicit factory. In the source being prepared for 4.1.0, that factory handles each row even when its output is scalar/nullable and column zero is SQL NULL. It chooses the source columns and null substitution. Without a factory, the normal registered-mapper/scalar path applies. See [Inline Mappers](Inline-Mappers); this correction does not change the lifetime and cancellation boundaries below.
 
 ### Basic example
 
@@ -43,12 +45,11 @@ await foreach (var record in repo.GetAllRecords(stoppingToken))
 }
 ```
 
-The underlying `SqlDataReader` and `SqlConnection` stay open for the lifetime of the iterator. They are disposed when:
+Once enumeration starts, the underlying reader stays open until enumeration finishes or the enumerator is disposed. `await foreach` disposes the enumerator on normal completion, `break`, or an exception, including an observed cancellation.
 
-* the consumer's `await foreach` loop exits normally,
-* the consumer `break`s out of the loop,
-* the consumer's `IAsyncEnumerator` is disposed (which `await foreach` does automatically),
-* the `CancellationToken` is canceled.
+Command/repository streams dispose the reader they create. Reader disposal closes the connection only if the stream opened it; a connection already open remains the caller's responsibility. The connection object itself belongs to the repository/caller. Keep the repository and any caller-owned command alive throughout enumeration. Reader-level streams do not dispose the supplied reader.
+
+Requesting cancellation does not by itself dispose an idle enumerator. Always finish or dispose enumeration; an unenumerated sequence has not opened a reader/connection at all.
 
 ### Cancellation
 
@@ -57,14 +58,16 @@ Two ways to pass the token, both equivalent:
 ```C#
 // Pass at call time
 await foreach (var r in repo.ReadToAsyncEnumerable<Record>("dbo.GetRecords", ct))
-    ...
+    await ProcessAsync(r, ct);
 
 // Pass via WithCancellation when the producer didn't take a CT
 await foreach (var r in cmd.ReadToAsyncEnumerable<Record>().WithCancellation(ct))
-    ...
+    await ProcessAsync(r, ct);
 ```
 
-When the token is canceled, the next `MoveNextAsync` throws `OperationCanceledException`. The reader and connection are disposed by the iterator's finally block — no leak.
+The token is forwarded to command execution and row reads. Cancellation may surface as `OperationCanceledException` (including derived types), but an in-flight SQL Server cancellation can also surface as a provider `SqlException`. Do not accept an arbitrary exception as proof of cancellation in tests.
+
+In 4.1.0, opening a closed connection also uses `OpenAsync(ct)`. The library checks cancellation between rows, including when the provider has buffered results. Synchronous mapper/application work must check the token itself when appropriate. These corrections do not change resource ownership: a connection opened by the caller remains caller-owned.
 
 ### Early break
 
@@ -73,7 +76,7 @@ Iteration is **lazy** — rows are pulled from SQL Server only as you consume th
 ```C#
 await foreach (var record in repo.ReadToAsyncEnumerable<Record>("dbo.GetAllRecords"))
 {
-    if (record.Name == "STOP") break;   // remaining rows never travel over the wire
+    if (record.Name == "STOP") break;   // stops consuming rows; the provider may already have buffered data
     await ProcessAsync(record);
 }
 ```
@@ -115,7 +118,13 @@ The underlying `SqlConnection` is held open for the entire iteration. Two implic
 
 1. **Don't issue other repository calls inside the loop on the same repo**. The connection is busy with the open reader. If you need a second query mid-iteration, take that query's data first (into a list / dictionary) and use it during the iteration, or open a second repository instance.
 
-2. **Always drain or break out of the iterator promptly**. Forgetting to `await foreach` to completion (or breaking and not disposing) leaks a connection until the iterator is finalized. Modern C# `await foreach` does the disposal for you; the trap is mainly stashing the `IAsyncEnumerable<T>` somewhere and never enumerating it.
+2. **Dispose a started enumerator promptly.** `await foreach` does this automatically, including after `break`. If manually calling `GetAsyncEnumerator`, use `await using` or `DisposeAsync`; abandoning a started enumerator may retain its reader/connection. Merely storing a sequence without starting enumeration does not open a connection.
+
+### Reader-level streams and multiple result sets
+
+`reader.ReadToAsyncEnumerable<T>(ct)` and `reader.ReadAsAsyncEnumerable<T>(ct)` consume only the current result set. They do not call `NextResult()` and do not dispose the supplied reader. After finishing enumeration, use `await reader.NextResultAsync(ct)` explicitly if another result set is part of the contract. This differs from materializing reader methods such as `ReadToList<T>()`, which advance by default.
+
+Do not return an async stream from `GetByReaderAsync`'s projection callback and consume it later. That helper accepts a synchronous callback and disposes the reader as soon as it returns. Own the reader for the entire enumeration instead.
 
 ### Streaming scalars
 
@@ -128,6 +137,8 @@ await foreach (var id in repo.ReadToAsyncEnumerable<int>(
     // ...
 }
 ```
+
+Sources: [command streaming](https://github.com/lobodava/artisan-orm/blob/master/Artisan.Orm/SqlCommandExtensions_Async.cs), [reader streaming](https://github.com/lobodava/artisan-orm/blob/master/Artisan.Orm/SqlDataReaderExtensions_Read.cs), and [repository lifetime](https://github.com/lobodava/artisan-orm/blob/master/Artisan.Orm/RepositoryBase.cs).
 
 ***
 

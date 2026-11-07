@@ -1,4 +1,6 @@
-A repository derived from `RepositoryBase` owns one `SqlConnection` and a mutable `Transaction` field, so it is **not safe to share across concurrent operations**. The right lifetime is "one repository per unit of work" — typically one HTTP request, one background work item, or one console run.
+A repository derived from `RepositoryBase` uses one `SqlConnection` and a mutable `Transaction` property, so it is **not safe to share across concurrent operations**. A unit of work is typically one HTTP request, one background work item, or one console operation. Scoped registration does not make parallel calls on the same repository safe.
+
+For the source being prepared for 4.1.0, a connection-string repository owns its connection; a repository constructed with an external transaction borrows that transaction's existing connection. The ordinary scoped registrations below use the owning form. Disposing a borrowing repository leaves the external transaction and connection with their caller. See [Transactions](Transactions) for the ownership contract and limitations in older packages.
 
 In ASP.NET Core, the DI container handles this for you: register repositories as `Scoped` and let the framework dispose them when each request ends.
 
@@ -61,6 +63,8 @@ public async Task<IActionResult> Transfer(TransferDto dto, CancellationToken ct)
 
 If the registration was `Transient`, each of those services would receive a different repository instance with its own connection, and the transaction started in one would not cover the others.
 
+Scoped registration shares an instance of a particular repository registration; it does not automatically give `UserRepository` and `RecordRepository` the same connection or transaction. To coordinate different repository types, their constructors can pass the same active transaction to `base(transaction, connectionString)`. The transaction owner performs commit/rollback and disposal, and commands execute sequentially. A completed transaction is rejected, and `BeginTransaction*` / `RunInTransaction*` cannot start another transaction while one is attached. Assigning the public `Transaction` property on an independently created connection is not equivalent. See [sharing an external transaction](Transactions#sharing-an-external-transaction).
+
 ### Background services / hosted workers
 
 `IHostedService` and `BackgroundService` are singletons themselves, so they cannot inject a `Scoped` repository directly. Use `IServiceScopeFactory` to create a fresh scope per work item:
@@ -93,15 +97,15 @@ If your worker is simple and doesn't need DI for anything else, `using var repo 
 
 ### Connection pool — make sure it's on
 
-ADO.NET pools physical SQL Server connections per process by connection-string identity. With pooling enabled (the default), `using var repo = new MyRepo(connStr)` borrows from the pool — opening it is microseconds. With `Pooling=False`, every `Open()` does a full TDS handshake, which is hundreds of milliseconds and will absolutely show up in your ASP.NET Core p99 latency.
+ADO.NET pools physical SQL Server connections per process, with pools separated by connection configuration and authentication context. Creating `new MyRepo(connStr)` creates a closed connection object; it does not open or borrow a physical connection. When an operation opens it, pooling can reuse an available connection instead of establishing a new authenticated connection. Actual latency depends on the network, authentication, server load, and pool state.
+
+Keep pooling enabled for ordinary application use. Use `Pooling=False` for a specific test or operational requirement rather than copying it accidentally from a test configuration. A repository borrowing an external transaction reuses the connection its owner already opened.
 
 ```
-# Production: Pooling is on by default; do not turn it off.
-Data Source=...;Initial Catalog=...;Integrated Security=True;TrustServerCertificate=True;
+# Production: configure a trusted server certificate. Pooling is on by default.
+Data Source=...;Initial Catalog=...;Integrated Security=True;Encrypt=True;TrustServerCertificate=False;
 
-# Tests sometimes use Pooling=False to surface connection-leak bugs that
-# would otherwise be masked by the pool. That's fine for tests, never for
-# production.
+# A test that deliberately excludes pooling can add Pooling=False.
 ```
 
 ### Using a connection string from `IConfiguration`

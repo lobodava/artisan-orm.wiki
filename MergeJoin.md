@@ -1,4 +1,4 @@
-`MergeJoin` is an in-memory helper for stitching together flat result sets into a parent / child object graph. It walks the master and detail enumerables in lock-step a single time — O(N + M) total work, zero extra allocations — and calls your delegate for each linked pair.
+`MergeJoin` is an in-memory helper for stitching together flat result sets into a parent / child object graph. It walks the master and detail enumerables forward once — O(N + M) for matching ordered input — and calls your delegate for each linked pair. It does not construct a hash lookup; enumerators and the collections created by your callbacks can still allocate.
 
 Pairs naturally with [ReadToLists](ReadToLists-Multi-Result-Sets) for assembling graphs from a single round-trip.
 
@@ -7,8 +7,11 @@ Pairs naturally with [ReadToLists](ReadToLists-Multi-Result-Sets) for assembling
 You query parent + child tables in one round trip:
 
 ```sql
-select * from dbo.GrandRecords order by Id;
-select * from dbo.Records      order by GrandRecordId;
+select * from dbo.vwGrandRecords order by Id;
+select r.*
+from dbo.vwRecordsWithTypes r
+inner join dbo.vwGrandRecords gr on gr.Id = r.GrandRecordId
+order by gr.Id, r.Id;
 ```
 
 You get back two flat lists. You want them wired up so each parent has its `Records` collection populated and each child has its `GrandRecord` back-reference set. The natural LINQ approach allocates a `Dictionary` keyed by the parent id and probes it once per child:
@@ -34,13 +37,13 @@ grandRecords.MergeJoin(
     joinedMasterDetailAction:  (gr, r) => { r.GrandRecord = gr; gr.Records.Add(r); });
 ```
 
-### Critical precondition: sorted inputs
+### Critical precondition: matching traversal order
 
-> Both lists must be sorted by the same join key, in the same direction.
+> Details must form contiguous runs in the order of their masters, and every detail must belong to a supplied master.
 
-This is typically guaranteed by adding the matching `order by` clause to the SQL that produced the detail list. **If the detail list is not sorted, `MergeJoin` will silently miss matches** — any detail whose master appears later than the cursor's current position is skipped forever.
+For a two-level graph, sorting masters by `Id` and details by `MasterId` in the same direction satisfies the ordering part. If the query filters masters, apply the same selection to details.
 
-This is a real bug-foot-gun. Treat the `order by` in your stored procedure as part of the API contract.
+The implementation advances the detail cursor **only after a match**; it does not skip orphan or out-of-order details. For example, masters `[1, 2]` and detail parent IDs `[0, 1, 2]` produce no matches: the first unmatched detail blocks the later ones. Masters with no details are fine. Treat filtering and `ORDER BY` as part of the result-set contract.
 
 ### Three overloads
 
@@ -52,27 +55,29 @@ public static void MergeJoin<TMaster, TDetail>(
     Action<TMaster>?          eachMasterAction,    // optional per-master init
     IEnumerable<TDetail>      detailList,
     Func<TMaster, TDetail, bool> isMasterDetailLink,
-    Action<TMaster, TDetail>     joinedMasterDetailAction);
+    Action<TMaster, TDetail>     joinedMasterDetailAction)
+    where TMaster : class
+    where TDetail : class;
 ```
 
 The `eachMasterAction` is called **before** any details are joined to that master — useful for allocating the children collection (`gr.Records ??= new List<Record>()`) so masters with zero details still have an empty (not null) list.
 
 #### 2. Master + two parallel Details
 
-When a master has two unrelated child collections — say, an order has both line items and payments:
+When a master has two unrelated child collections — say, records and payments — use the sibling overload. This example assumes `GrandRecord.Payments` and a `Payment` type with `GrandRecordId` and `GrandRecord` members:
 
 ```C#
 grandRecords.MergeJoin(
     records,
     (gr, r) => gr.Id == r.GrandRecordId,
-    (gr, r) => { r.GrandRecord = gr; gr.Records .Add(r); },
+    (gr, r) => { r.GrandRecord = gr; (gr.Records ??= new List<Record>()).Add(r); },
 
     payments,
-    (gr, p) => gr.Id == p.GrandRecordId,
-    (gr, p) => { p.GrandRecord = gr; gr.Payments.Add(p); });
+    (GrandRecord gr, Payment p) => gr.Id == p.GrandRecordId,
+    (GrandRecord gr, Payment p) => { p.GrandRecord = gr; (gr.Payments ??= new List<Payment>()).Add(p); });
 ```
 
-Single pass over the masters; each master consumes its details from list 1, then from list 2. Both detail lists must be sorted by the master FK.
+Single pass over the masters; each master consumes its details from list 1, then from list 2. Both detail lists must follow the master traversal order and contain no unmatched parent keys. The explicitly typed delegates above distinguish this overload from the nested three-level overload.
 
 #### 3. Master + Detail + SubDetail (three levels nested)
 
@@ -80,38 +85,65 @@ For hierarchies like `GrandRecord → Record → ChildRecord`:
 
 ```C#
 var (grandRecords, records, childRecords) =
-    repo.ReadToLists<GrandRecord, Record, ChildRecord>("dbo.GetThreeLevelGraph");
+    repo.ReadToLists<GrandRecord, Record, ChildRecord>("dbo.GetGrandRecords");
 
 grandRecords.MergeJoin(
     records,
     (gr, r) => gr.Id == r.GrandRecordId,
-    (gr, r) => { r.GrandRecord = gr; gr.Records.Add(r); },
+    (gr, r) => { r.GrandRecord = gr; (gr.Records ??= new List<Record>()).Add(r); },
 
     childRecords,
-    (r, cr) => r.Id == cr.RecordId,         // note: keyed on Record, not GrandRecord
-    (r, cr) => { cr.Record = r; r.ChildRecords.Add(cr); });
+    (Record r, ChildRecord cr) => r.Id == cr.RecordId,
+    (Record r, ChildRecord cr) => { cr.Record = r; (r.ChildRecords ??= new List<ChildRecord>()).Add(cr); });
 ```
 
+The third level joins to `Record`, not `GrandRecord`. In the nested overload, sub-detail callbacks run before the callback that attaches that record to its master, so do not rely on the master back-reference being assigned already.
+
 Required ordering:
-* `records` sorted by `GrandRecordId` (so they walk in lock-step with the masters)
-* `childRecords` sorted by `RecordId` (so they walk in lock-step with the records)
+
+* Masters: `GrandRecord.Id`.
+* Details: `(GrandRecordId, Record.Id)`.
+* Sub-details: the corresponding `(GrandRecordId, RecordId, ChildRecord.Id)` path.
+
+Sorting sub-details globally by `RecordId` is insufficient when record IDs interleave between masters. For example, records visited as parent 1 / record 100, then parent 2 / record 5 require sub-details for record 100 before those for record 5.
+
+The sample database's views provide the columns expected by its mappers. A query shape with the required ordering and matching parent selection is:
+
+```sql
+select * from dbo.vwGrandRecords order by Id;
+
+select r.*
+from dbo.vwRecordsWithTypes r
+inner join dbo.vwGrandRecords gr on gr.Id = r.GrandRecordId
+order by gr.Id, r.Id;
+
+select child.*
+from dbo.vwChildRecords child
+inner join dbo.Records r on r.Id = child.RecordId
+inner join dbo.vwGrandRecords gr on gr.Id = r.GrandRecordId
+order by gr.Id, r.Id, child.Id;
+```
+
+If only some masters are selected, use that same selection for all three result sets. See the repository's [GetGrandRecords procedure](https://github.com/lobodava/artisan-orm/blob/master/Database/5.%20Procedures/GrandRecords/GetGrandRecords.sql) and [filtered counterpart](https://github.com/lobodava/artisan-orm/blob/master/Database/5.%20Procedures/GrandRecords/GetGrandRecordById.sql).
 
 ### When to choose this vs LINQ `GroupJoin`
 
 | Aspect              | `MergeJoin`                                   | LINQ `GroupJoin`                          |
 |---------------------|-----------------------------------------------|-------------------------------------------|
 | Time complexity     | O(N + M)                                      | O(N + M) average, hash collisions worst   |
-| Memory overhead     | None                                          | Hash dictionary, one entry per master     |
-| Precondition        | Both lists sorted by the join key             | None                                      |
+| Memory overhead     | No hash lookup; callbacks may allocate         | Lookup storage for detail groups         |
+| Precondition        | Matching traversal order; no orphan details   | No sorted-input requirement              |
 | API ergonomics      | Imperative — wires graphs in one expression   | Declarative — returns IEnumerable to materialise |
 
-If your details are already coming back from SQL with an explicit `order by`, `MergeJoin` is strictly cheaper. If they aren't and you don't want to control sort order, `GroupJoin` is fine and the dictionary cost is rarely the bottleneck.
+When SQL already guarantees the required traversal order and matching parent selection, `MergeJoin` avoids a lookup allocation. If those preconditions are inconvenient, use `GroupJoin` or an explicit lookup and choose how to handle unmatched details. Compare performance with the actual data rather than assuming one strategy is always faster.
 
 ### Common pitfalls
 
 * **Forgot `order by` in the SQL.** Symptoms: details silently dropped, parent collections shorter than expected, no exception. Fix: always sort the detail SELECT by the foreign key it joins on.
 
-* **Sorted by the wrong column.** If `Records` are sorted by `Id` instead of `GrandRecordId`, the algorithm scans the detail list from the start for each master and never matches anything past the first run. Same symptom as above.
+* **Sorted by the wrong column.** If `Records` are sorted globally by `Id` instead of following `GrandRecordId`, the forward cursor can encounter a detail whose parent has already been passed and stop matching later details. It does not restart the detail list for each master.
+
+* **Filtered masters but unfiltered details.** A detail for a missing master can block all later details. Apply the parent selection to every descendant result set.
 
 * **Different direction.** Both lists must be sorted in the same direction (both ascending, typically). Mixing ASC and DESC will silently miss matches.
 
@@ -124,11 +156,9 @@ public IList<GrandRecord> GetAll()
 {
     return GetByCommand(cmd =>
     {
-        cmd.UseProcedure("dbo.GetGrandRecordsWithEverything");
-        // Procedure returns:
-        //   select * from GrandRecords order by Id;
-        //   select * from Records      order by GrandRecordId;
-        //   select * from ChildRecords order by RecordId;
+        cmd.UseProcedure("dbo.GetGrandRecords");
+        // Result sets follow the full parent/detail ordering shown above.
+        // The views include all columns required by the sample mappers.
 
         var (grandRecords, records, childRecords) =
             cmd.ReadToLists<GrandRecord, Record, ChildRecord>();
@@ -141,8 +171,8 @@ public IList<GrandRecord> GetAll()
             (gr, r) => { r.GrandRecord = gr; gr.Records.Add(r); },
 
             childRecords,
-            (r, cr) => r.Id == cr.RecordId,
-            (r, cr) => {
+            (Record r, ChildRecord cr) => r.Id == cr.RecordId,
+            (Record r, ChildRecord cr) => {
                 r.ChildRecords ??= new List<ChildRecord>();
                 cr.Record = r;
                 r.ChildRecords.Add(cr);
@@ -153,7 +183,9 @@ public IList<GrandRecord> GetAll()
 }
 ```
 
-One round trip, three result sets, three lists, fully linked object graph.
+One round trip, three result sets, and three lists joined under an explicit ordering contract. The [implementation](https://github.com/lobodava/artisan-orm/blob/master/Artisan.Orm/MergeJoinExtensions.cs) is a forward cursor walk, not a general SQL-style join.
+
+In 4.1.0, the helper disposes every acquired detail enumerator on normal completion and exceptional exit, including when a later enumerator cannot be acquired. It does not take ownership of the source enumerable objects. Resource cleanup does not relax the ordered-input and no-orphan preconditions above.
 
 ***
 

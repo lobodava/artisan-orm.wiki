@@ -2,7 +2,7 @@
 
 Word "Read" in extension name means reading of one result set from one ```select```. 
 
-After the reading, a Read extension checks if there is the next result set and, if any, moves the cursor to it calling NextResult() method. This allows to read multiple result sets one by one:
+Materializing reader extensions such as `ReadTo`, `ReadToList`, and `ReadToArray` call `NextResult()` after consuming the current result set by default, including an empty set. This allows to read multiple result sets one by one:
 
 ```C#
 var grandRecord   = reader.ReadTo<GrandRecord>();
@@ -10,7 +10,9 @@ var records       = reader.ReadToList<Record>();
 var childRecords  = reader.ReadToList<ChildRecord>();
 ```
 
-Every Read extension has optional parameter ```bool getNextResult = true```, so if it is required to stay on the current result set after reading, the call of NextResult() can be cancelled.
+These materializing extensions accept `bool getNextResult = true`; pass `false` to retain the current result set. Do not add another `NextResult()` after a default read. Reader-level `ReadToAsyncEnumerable` / `ReadAsAsyncEnumerable` are different: they stream only the current result set and do not advance it. Advance explicitly after enumeration when needed.
+
+In the source being prepared for 4.1.0, overloads with an explicit `createFunc` invoke it for each row they read, including scalar/nullable projections and rows whose first column is SQL NULL. The factory controls null handling; the reader does not replace its result with column-zero scalar conversion. Empty result sets do not invoke the factory, and the `getNextResult` policy remains unchanged. See [Inline Mappers](Inline-Mappers) for an example.
 
 SqlDataReader extensions for data reading:
 
@@ -35,7 +37,7 @@ SqlDataReader extensions for data reading:
 
 Example:
 ```C#
-public User GetById(int id)
+public User? GetById(int id)
 {
     return GetByCommand(cmd =>
     {
@@ -45,7 +47,8 @@ public User GetById(int id)
         return cmd.GetByReader(reader =>
         {
             var user     = reader.ReadTo<User>();
-            user.RoleIds = reader.ReadToArray<byte>();            
+            var roleIds = reader.ReadToArray<byte>();
+            if (user != null) user.RoleIds = roleIds;
             
             return user;
         });
@@ -75,7 +78,7 @@ end;
 
 ### SqlDataReader extensions for getting data
 
-The class 'SqlDataReader' (of `System.Data.SqlClient` namespace) has standard `Get` methods like: `GetInt32`, `GetBoolean` or `GetString`.
+The class 'SqlDataReader' (of `Microsoft.Data.SqlClient` namespace) has standard `Get` methods like: `GetInt32`, `GetBoolean` or `GetString`.
 The `Get` methods are used to read column values. 
 
 Within Artisan.Orm the Get methods are used in Mappers and in manual object properties reading.
@@ -110,6 +113,10 @@ Artisan.Orm extends the list of `Get` methods by adding the `Nullable` versions:
 |GetByteArrayFromString |
 |GetInt16ArrayFromString  |
 |GetInt32ArrayFromString |
+
+Typed getters do not automatically widen SQL values: use `GetByte` for `tinyint`, `GetInt32` for `int`, and `GetBoolean` for `bit`. Reader ordinals must match the SELECT projection, not the order in which C# properties are declared. Preserve SQL NULL with the nullable getters or an explicit `IsDBNull` check.
+
+`GetGuidFromString` / `GetGuidFromStringNullable` parse a textual GUID into `Guid` / `Guid?`. To read a native nullable `uniqueidentifier` into a `string?`, use `reader.GetGuidNullable(ordinal)?.ToString()`. These conversions go in opposite directions. `GetUtcDateTime` marks an already-UTC stored value; it does not convert a local time zone to UTC.
 
 Examples:
 

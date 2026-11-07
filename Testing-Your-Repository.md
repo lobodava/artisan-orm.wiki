@@ -23,7 +23,9 @@ Tests/
     └── ...
 ```
 
-The `Database/` project at the repo root contains the schema, stored procedures, and seed data — published once before the test run.
+The `Database/` project contains the schema, procedures, and seed data. Use a dedicated test database: its post-deployment folder generator truncates sample folder data. A build produces a DACPAC but does not deploy SQL changes. Apply the required object updates before running integration tests against an existing database.
+
+For the 4.1.0 source, build the complete solution with Visual Studio MSBuild and SSDT targets, then run `Tests` and `Artisan.Orm.Analyzers.Tests` for both .NET 8 and .NET 10. Run the framework targets sequentially when they share the seeded database. Analyzer tests and parameter-construction tests do not require a live schema; integration tests do.
 
 ### Minimal test-class skeleton
 
@@ -101,10 +103,10 @@ Three patterns in increasing isolation cost:
 | Pattern                     | Cost   | Isolation                        |
 |-----------------------------|--------|----------------------------------|
 | `[TestInitialize]` cleans up just the rows it might have touched | Cheap | Depends on tests being well-mannered |
-| Each test runs inside a transaction that is always rolled back   | Medium | Strong — but breaks `BulkCopy` & `MERGE` paths |
+| Each test runs inside a transaction that is always rolled back | Medium | Isolates participating writes; every operation must use the same connection/transaction |
 | Database is dropped & re-published before every test class       | Expensive | Strongest — only worth it for migration tests |
 
-Artisan.Orm's own tests use the cheapest pattern (per-test cleanup of rows beyond the seeded baseline). For your project, default to that and escalate only if test pollution becomes a real problem.
+The suite combines cleanup-based fixtures and transaction-based regressions. `MERGE` can participate in the surrounding transaction. `BulkCopy` must be given the applicable transaction rather than opening an unrelated connection or using an incompatible internal transaction. Choose isolation based on the operations under test; rollback is not a general way to undo external side effects or sequence/identity allocation.
 
 ### Async test patterns
 
@@ -112,18 +114,22 @@ Artisan.Orm's own tests use the cheapest pattern (per-test cleanup of rows beyon
 
 ```C#
 [TestMethod]
-public async Task SaveAndRead_ConsistentByCancellationToken()
+public async Task ReadWithCancellationToken()
 {
     using var cts = new CancellationTokenSource();
 
-    var saved = await _repository.SaveUserAsync(NewUser(), cts.Token);
-    var read  = await _repository.GetUserByIdAsync(saved.Id, cts.Token);
+    var read = await _repository.ReadToAsync<User>(
+        "dbo.GetUserById", cts.Token,
+        new Microsoft.Data.SqlClient.SqlParameter("@Id", 1));
 
-    Assert.AreEqual(saved.Login, read.Login);
+    Assert.IsNotNull(read);
+    Assert.AreEqual(1, read.Id);
 }
 ```
 
-For tests that exercise `IAsyncEnumerable<T>`:
+This example passes a token through the inherited API; it does not test cancellation because the token is never cancelled. A cancellation regression must cancel before or during the operation and assert an `OperationCanceledException` (or a derived cancellation exception). Do not put `Assert.Fail()` inside a catch-all block that also catches the assertion failure. The current sample's `GetUserByIdAsync(int)` wrapper has no token overload; use a token-aware API or add an appropriate wrapper in the consuming application.
+
+For tests that exercise `IAsyncEnumerable<T>`, import `Tests.DAL.Records.Models` for this sample's `Record` type and mapper:
 
 ```C#
 [TestMethod]
@@ -175,25 +181,39 @@ public class UserRepositoryTest
 
 Or split into two test projects: a fast, DB-free `Tests.Unit` and an integration `Tests.Integration` that only runs when an env var (`RUN_INTEGRATION_TESTS=1`) is set.
 
-### Smoke test before publishing the schema
+### Check deployed contracts with known fixtures
 
-When you change a stored procedure or a TVP, the breakage tends to manifest at runtime, not at compile time. A `[ClassInitialize]` that runs the read-side methods on every entity once gives you a quick "schema and mappers are in sync" signal:
+After applying a schema or procedure change to a test database, exercise its contract with known data and assert the mapped values. This can expose ordinal/type/nullability mistakes that compilation cannot detect. An illustrative smoke test using the current sample's separate repositories is:
 
 ```C#
 [ClassInitialize]
-public static void SmokeTest(TestContext _)
+public static void SmokeTest(TestContext context)
 {
-    using var repo = new Repository(connStr);
+    var connectionString = new AppSettings().ConnectionStrings.DatabaseConnection;
+    using var users = new Tests.DAL.Users.Repository(connectionString);
+    using var graphs = new Tests.DAL.GrandRecords.Repository(connectionString);
+    using var folders = new Tests.DAL.Folders.Repository(connectionString);
 
-    // Touches every CreateObject mapper + matching SELECT shape.
-    _ = repo.GetUserById(1);
-    _ = repo.GetRecords();
-    _ = repo.GetFolderTree(1);
-    // ... one read per entity ...
+    Assert.AreEqual(1, users.GetUserById(1).Id);
+    Assert.IsNotNull(graphs.GetGrandRecords());
+    var root = folders.GetUserRootFolder(14);
+    Assert.AreEqual(root.Id, folders.GetFolderTree(root.Id).Id);
 }
 ```
 
-If a column was renamed and the mapper was not updated, this fails fast on test class init instead of randomly somewhere inside individual tests.
+This is a smoke check, not proof of every SQL contract. Assert distinctive values across columns, null cases, every expected row, result-set transitions, TVP writes, and transaction outcomes in focused tests. Ordinal mappers can intentionally ignore column names, and a manual TVP mapper can deliberately differ from the C# model; test its declared SQL contract rather than imposing a one-property-per-column rule. These checks need an explicitly configured database connection. The Roslyn analyzer does not inspect the live database.
+
+### Regression coverage for 4.1.0
+
+Use the current tests as examples of focused failure cases:
+
+- `ReadProjectionRegressionTest`: first-row preservation and supplied factories, including scalar/nullable projections and SQL NULL in column zero.
+- `ExternalTransactionTest`: borrowed connection/transaction ownership and unsupported nested/completed transactions.
+- `MappingCacheTest` and `ParameterCacheTest`: runtime type/schema identity and procedure metadata isolation without sharing mutable values.
+- `StringParameterTest` and `DataReplyTest`: normalization flags and explicit successful status handling.
+- `FolderSqlRegressionTest`: a folder move with remaining old/new siblings and descendants, complete long hierarchy codes, and null/root/short-code compatibility. Its write fixture is rolled back.
+
+When a regression concerns SQL code, demonstrate the failure against the previous SQL object and success against the corrected one in an isolated test environment. Do not treat a successful C# build as evidence that the database received the fix. See [the 4.1.0 overview](Whats-New-in-v4.1).
 
 ***
 

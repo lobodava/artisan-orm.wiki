@@ -1,17 +1,19 @@
 Artisan.Orm is a thin layer over `SqlConnection` / `SqlCommand` / `SqlDataReader`. Most performance characteristics come straight from ADO.NET; this page lists the few decisions that meaningfully affect throughput and latency in real applications.
 
+The cache, ownership, and SQL corrections below describe the source being prepared for **4.1.0**. Measure the installed version and actual workload; historical examples are not benchmark guarantees.
+
 ### Connection pooling — the single biggest one
 
-**Production connection strings must keep `Pooling=True` (the default).**
+Connection pooling is enabled by default and normally reduces repeated connection setup costs.
 
-Without pooling, every `using var repo = new MyRepo(connStr)` performs a full TDS handshake — TLS negotiation, login, SET-options round-trips. That is hundreds of milliseconds, easily, and stacks linearly with concurrency. With pooling, "opening" a connection just borrows a pre-warmed physical connection from a per-process pool — microseconds.
+Creating a repository does not itself open a connection. When a command opens one, pooling can reuse an available physical connection instead of establishing a new authenticated connection. The saving depends on network latency, authentication, server load, and pool state.
 
-`Pooling=False` is sometimes useful in tests to surface connection-leak bugs that the pool would mask. **Never** copy that to production configs.
+Use `Pooling=False` for a specific test or operational requirement, rather than copying it from a test configuration into an application by accident.
 
 ```
 # Production
-Data Source=...;Initial Catalog=...;Integrated Security=True;TrustServerCertificate=True;
-                                                                            ^ Pooling defaults to True
+Data Source=...;Initial Catalog=...;Integrated Security=True;Encrypt=True;TrustServerCertificate=False;
+# Configure a trusted server certificate; pooling defaults to True.
 
 # Tests only — see Testing Your Repository
 Data Source=...;Pooling=False;...
@@ -19,7 +21,7 @@ Data Source=...;Pooling=False;...
 
 ### Repository lifetime
 
-A repository instance owns one `SqlConnection` and a mutable `Transaction` field — sharing it across concurrent operations breaks. Treat it as a unit of work:
+A repository instance uses one `SqlConnection` and a mutable `Transaction` property. A connection-string constructor owns its resources; a repository created around an external transaction borrows that transaction and its connection. Disposing the borrowing repository leaves both resources with their owner. Neither form supports concurrent use of the same repository. Treat it as a unit of work:
 
 * In ASP.NET Core / DI containers — register `Scoped`, the framework disposes it at the end of each HTTP request. See [Using Artisan.Orm in ASP.NET Core](Using-Artisan-in-ASP.NET-Core).
 * In console / scripts — `using var repo = ...`.
@@ -29,33 +31,43 @@ A repository instance owns one `SqlConnection` and a mutable `Transaction` field
 
 ### Registered mapper vs auto-mapping
 
-`ReadTo<T>` (registered `[MapperFor]`) and `ReadAs<T>` (auto-mapping via expression trees) converge to the same per-row cost after warmup. The difference is:
+`ReadTo<T>` (registered `[MapperFor]`) and `ReadAs<T>` (auto-mapping via expression trees) both use delegates for entity construction. Their preparation and lookup costs differ:
 
-* `ReadTo<T>` runs your hand-written `CreateObject` directly — no warmup, friendly to AOT and trim.
-* `ReadAs<T>` builds the mapper via reflection on the first call for a given (type, column-shape) pair, compiles an expression tree, and caches it. First call: ~1-10 ms one-off. Subsequent calls: same as `ReadTo<T>`.
+* `ReadTo<T>` invokes your hand-written `CreateObject` after mapper discovery. Discovery uses reflection, so validate trimming/AOT compatibility separately.
+* `ReadAs<T>` builds and compiles a mapper on the first call for a given runtime type and reader shape. Later calls reuse it after identifying the shape from reader metadata. Per-row cost depends on the generated conversions and assignments.
 
-For long-lived ASP.NET Core processes, the auto-mapping warmup cost amortises to nothing. For short-lived CLI tools, prefer `ReadTo<T>`.
+In 4.1.0 the reader cache uses the actual `Type` plus ordered field names and field types. The automatic DataTable cache separately includes the actual `Type`, table name, and ordered column selection. Same-named types from different assemblies and names containing separators no longer collide. These are mapping caches, not query-result caches or SQL schema validation. See [Auto-Mapping](Auto-Mapping).
+
+Choose the mapper for the application's contract, then measure cold and repeated calls if startup or throughput is important. A manual mapper may intentionally reshape SQL data; it does not have to mirror C# properties one-to-one.
+
+### Procedure parameter metadata caching
+
+`AddParams` discovers procedure parameter metadata and can reuse it. In 4.1.0 its cache identity includes server, database, procedure, connection settings, and authentication scope. SQL-password authentication can share entries for the same SQL principal and settings. Integrated or token-based authentication keeps entries within a particular connection instance; a new connection instance discovers its own metadata.
+
+Only supported two-part schema-qualified procedure names with a known database are cached. Unqualified names, temporary procedures, and an unknown default database are discovered afresh. A cached template retains complete parameter metadata; each command receives clones, without carrying values from a previous invocation.
+
+The public `MappingManager.AddSqlParameters` / `GetSqlParameters` string-keyed cache remains available, but `AddParams` no longer consumes it. Use explicit `Add*Param` calls when avoiding metadata discovery matters. Cache reuse does not promise automatic detection of a procedure changed after its metadata was cached. Source and regressions: [MappingManager.cs](https://github.com/lobodava/artisan-orm/blob/master/Artisan.Orm/MappingManager.cs), [ParameterCacheTest.cs](https://github.com/lobodava/artisan-orm/blob/master/Tests/Tests/ParameterCacheTest.cs).
 
 ### `ReadToList<T>` vs `ReadToEnumerable<T>` vs `ReadToAsyncEnumerable<T>`
 
 | Pattern                      | Memory                          | Connection lifetime                    | Use when                         |
 |------------------------------|---------------------------------|----------------------------------------|----------------------------------|
-| `ReadToList<T>`              | Holds the whole result in RAM   | Connection closes when the call returns | Small, bounded result sets       |
+| `ReadToList<T>`              | Holds the whole result in RAM   | A connection opened by the call closes on return | Small, bounded result sets       |
 | `ReadToEnumerable<T>` (sync) | Streams row by row              | Connection stays open for the iteration | Large results, sync code         |
 | `ReadToAsyncEnumerable<T>`   | Streams row by row              | Connection stays open for the iteration | Large results, async code        |
 
 For a 50-user list-page query, `ReadToList<T>` is the right answer. For a 5-million-row export, the streaming variants avoid OOM and let downstream pipelines start working immediately.
 
-See [Streaming with IAsyncEnumerable](Streaming-Async-Enumerable) for the gotchas around connection lifetime during iteration.
+Keep the repository and caller-created commands/readers alive through streaming enumeration. In 4.1.0, synchronous repository enumerable shortcuts retain their local command until enumeration completes or its enumerator is disposed. Dispose started enumerators promptly, including after partial consumption. A connection that the caller opened remains caller-owned. See [Streaming with IAsyncEnumerable](Streaming-Async-Enumerable) for the corresponding async lifetime and cancellation rules.
 
 ### `BulkCopy<T>` vs row-by-row insert
 
-For more than ~50 rows, `BulkCopy` beats row-by-row insert by 10x-100x. The break-even point depends on row width and indexes, but it's almost always low.
+`BulkCopy` usually reduces per-row command overhead for large insert batches. Measure its benefit with the actual row width, indexes, network, transaction, and batch size; there is no universal row-count threshold or speedup ratio.
 
 * Loop calling `Save(row)` — one round trip per row.
-* `BulkCopy(rows, "dbo.Table")` — one round trip total, streamed over a single TDS frame.
+* `BulkCopy(rows, "dbo.Table")` streams a bulk operation; it is not limited to one network packet or a fixed number of round trips.
 
-For very large inserts (millions of rows), tune `batchSize` to avoid filling the transaction log in one go and to allow lock release between batches:
+For large inserts, tune `batchSize` together with the transaction policy and log capacity. A batch boundary does not commit an enclosing external transaction or guarantee lock release:
 
 ```C#
 conn.BulkCopy<Record>(rows, "dbo.Records",
@@ -67,16 +79,17 @@ See [BulkCopy](BulkCopy) for the full options.
 
 ### Index discipline for object-graph saves
 
-The `MERGE` pattern in [Negative identities and object graph saving](Negative-identities-and-object-graph-saving) requires:
+The original guidance said:
 
 > The source and the target tables MUST have clustered indexes on their join columns.
 
-This isn't a style preference. Without clustered indexes on the join columns, `MERGE` may:
-* deadlock under concurrent writes,
-* execute in non-deterministic order (rows may insert before their parents in a multi-table graph save),
-* run dramatically slower at scale (hash-match instead of merge-join).
+**4.1.0 correction.** Indexing the join columns is useful for matching performance; Microsoft recommends suitable source and target indexes, preferably unique and a clustered target index where appropriate. These recommendations do not guarantee insertion order or freedom from deadlocks. The optimizer chooses the plan. See [MERGE index guidance](https://learn.microsoft.com/en-us/sql/t-sql/statements/merge-transact-sql#index-best-practices).
 
-Define the join columns as `primary key clustered` in the user-defined table types and the target tables. Negative-identity `Id`s are designed to be ever-increasing exactly so that this constraint holds for newly-inserted rows.
+The graph save executes parent statements before child statements and translates temporary IDs through `OUTPUT inserted.Id, source.Id` pairs. That key mapping preserves relationships independently of row order. Do not correlate input and output rows by position. To preserve collection order, carry an explicit `SortOrder` through the TVP and persistent table and read with `ORDER BY`; a manual mapper can derive the position from the collection without requiring a model property.
+
+For insert-only batches, `INSERT ... SELECT ... ORDER BY` has a documented identity-allocation guarantee, but not a physical insertion-order guarantee. It does not establish an equivalent guarantee for `MERGE`. See [INSERT ordering limits](https://learn.microsoft.com/en-us/sql/t-sql/statements/insert-transact-sql#limitations-and-restrictions) and the [graph-saving page](Negative-identities-and-object-graph-saving).
+
+Deadlocks are cycles of dependencies between concurrent operations. Reduce their likelihood with consistent object-access order, short transactions, and appropriate indexes/isolation; inspect the deadlock graph when one occurs. A bounded retry repeats the entire rolled-back transaction, with external side effects handled safely. The current sample does not implement automatic retries, and its message-based `RAISERROR` wrappers replace the SQL error number with 50000. A modern `THROW;` rethrow preserves the original number for policies that recognize error 1205. See [Transactions](Transactions) and [Microsoft's deadlock guidance](https://learn.microsoft.com/en-us/sql/relational-databases/sql-server-deadlocks-guide#minimize-deadlocks).
 
 ### TDS-level — large blobs
 

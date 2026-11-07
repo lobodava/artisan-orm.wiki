@@ -5,7 +5,9 @@ public RepositoryBase(string connectionString);
 public RepositoryBase(SqlTransaction? transaction, string connectionString);
 ```
 
-It creates a `SqlConnection` (left closed) and stores it on the public `Connection` property. The connection is opened on demand by individual `Read*` / `Execute*` methods and closed afterwards if it was opened by them.
+With only a connection string, or with a null transaction, the constructor creates an owned `SqlConnection` (left closed) and stores it on `Connection`. Individual read/execute operations open it when needed and close it afterward if they opened it.
+
+For the source being prepared for 4.1.0, a non-null external transaction instead supplies the actual connection: `Connection` is that transaction's existing `Connection`. The constructor's string is retained as `ConnectionString`, but it does not redirect work to a different database or open a second connection. The caller owns both borrowed resources, and repository disposal leaves them alive. A completed/disposed transaction is rejected. See [transaction ownership](Transactions#sharing-an-external-transaction); check older package behavior before relying on this fix.
 
 > Earlier versions of Artisan.Orm read the connection string from `Web.config` / `App.config` automatically by name, with optional per-machine and per-build-configuration overrides. From version 4.0 that machinery has been removed: pick whichever .NET configuration source you like and pass the resolved connection string to the constructor.
 
@@ -45,7 +47,7 @@ var user = repo.GetUserById(1);
 
 ### Connection pool
 
-Make sure your production connection string keeps the default `Pooling=True`. Setting `Pooling=False` (sometimes useful in tests to avoid masking connection-leak bugs) disables ADO.NET's connection pool, so every `using var repo = ...` will perform a full TDS handshake instead of borrowing a pooled connection.
+Keep connection pooling enabled for ordinary application use. With `Pooling=False`, opening a newly created connection establishes a new physical connection instead of borrowing one from the pool. Merely constructing a repository does not open its connection. A repository borrowing an external transaction reuses the connection that its caller already opened.
 
 ### Per-environment connection strings
 
@@ -63,7 +65,7 @@ The `IConfiguration.GetConnectionString("DatabaseConnection")` call automaticall
 
 ### Legacy .NET Framework
 
-If you are still on .NET Framework with `App.config` / `Web.config`, read the connection string the standard way and pass it in:
+For an older Artisan.Orm package that supports .NET Framework, read `App.config` / `Web.config` explicitly and pass the connection string in. This is legacy guidance: the 4.1.0 source targets `netstandard2.1`, `net8.0`, and `net10.0`; it does not target .NET Framework.
 
 ```C#
 var connStr = ConfigurationManager.ConnectionStrings["DatabaseConnection"].ConnectionString;

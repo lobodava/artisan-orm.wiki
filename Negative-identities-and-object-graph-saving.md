@@ -1,5 +1,7 @@
 > **Background reading.** This page is a quick reference for the negative-identities + MERGE-with-translation-tables technique. The full long-form story behind it — *why* the problem is hard, *how* the pattern was found, and *which* trade-offs it makes — is in the re-published article: [How to Save an Object Graph in Master-Detail Relationship with One Stored Procedure](https://github.com/lobodava/artisan-orm/blob/master/articles/01-object-graph-saving.md).
 
+> **4.1.0 preparation.** This page keeps a reduced teaching schema and mapper-driven preparation example. It is not a deployment script for the current sample: the current Record TVP has nine columns, and the repository returns a saved graph. Use the linked current SQL types and mappers together. Version 4.1.0 is being prepared; this does not announce a published package.
+
 ### Object graph from web client
 
 Let's suppose that a web client sends to our web server a graph consisting of three objects:
@@ -28,9 +30,9 @@ GrandRecord           0,  (B)
     Record            |-- 0, (B)A
 ```
 
-Or the same in JSON format:
+Or the same as a JavaScript object fragment; the linked article contains the complete JSON payload:
 
-```
+```javascript
 grandRecords: [
     {
         id: 1,
@@ -82,29 +84,29 @@ grandRecords: [
 
 ### C# object graph classes
 
-On the web server in our ASP.NET application the above JSON string is deserialized into object graphs of three classes:
+On the web server, the incoming JSON payload is deserialized into object graphs of three classes:
 
 ``` C#
 public class GrandRecord
 {
     public  Int32          Id       { get; set; }
-    public  String         Name     { get; set; }
-    public  IList<Record>  Records  { get; set; }
+    public  String         Name     { get; set; } = "";
+    public  IList<Record>  Records  { get; set; } = new List<Record>();
 }
 
 public class Record
 {
     public  Int32               Id             { get; set; }
     public  Int32               GrandRecordId  { get; set; }        
-    public  String              Name           { get; set; }
-    public  IList<ChildRecord>  ChildRecords   { get; set; }
+    public  String              Name           { get; set; } = "";
+    public  IList<ChildRecord>  ChildRecords   { get; set; } = new List<ChildRecord>();
 }
 
 public class ChildRecord
 {
     public  Int32   Id        { get; set; }
     public  Int32   RecordId  { get; set; }
-    public  String  Name      { get; set; }
+    public  String  Name      { get; set; } = "";
 }
 ```
 Note that ```Record.GrandRecordId``` and ```ChildRecord.RecordId``` after deserialization are 0.
@@ -164,9 +166,9 @@ create type dbo.ChildRecordTableType as table
 );
 ```
 
-Thus the stored procedure for saving the above object graphs starts with:
+The procedure signature is shown here; its complete body appears below:
 
-```SQL
+```text
 create procedure dbo.SaveGrandRecords
     @GrandRecords  dbo.GrandRecordTableType  readonly,
     @Records       dbo.RecordTableType       readonly,
@@ -176,7 +178,7 @@ as
 
 ### Repository Save method
 
-The repository Save method is: 
+The reduced example's write-only repository method is shown below. The current sample instead returns `IList<GrandRecord>` with the generated database IDs; see the current-source notes at the end of this page.
 ```C#
 public void SaveGrandRecords(IList<GrandRecord> grandRecords)
 {
@@ -194,6 +196,8 @@ public void SaveGrandRecords(IList<GrandRecord> grandRecords)
 }
 ```
 
+The order of the three `AddTableParam` calls is significant in this pattern. Each call materializes its TVP immediately and invokes the mapper's `CreateDataRow`. The parent mapper assigns temporary IDs and propagates those IDs into its children before the child collection is materialized. Keep the collections non-null, and normalize or reject null child collections at the input boundary.
+
 ### Negative Identities
 
 Because our tables in Database are linked by foreign keys GrandRecordId and RecordId, we have somehow to persist that link while converting the object graphs into the separate table parameters.
@@ -205,9 +209,9 @@ Here Negative Identities come up on stage. Artisan.Orm provides three static cla
 * Int32NegativeIdentity
 * Int16NegativeIdentity
 
-The ```Next``` property returns a new sequent negative number on every ```get``` call starting with ```[type].MinValue```.
+The `Next` property supplies increasing temporary IDs from the integer type's minimum value through -1. In 4.1.0, all three generators permanently throw `InvalidOperationException` after that finite range is exhausted; they never wrap to zero or positive values and never reset. Int16 has only 32,768 negative values per generator lifetime, so choose Int32 or Int64 for larger workloads. These values are correlation keys, not persistent ordering values.
 
-So the Negative Identities provide ever increasing Ids for new objects in the graph.
+Use these temporary IDs only for schemas where new integer-keyed objects use `Id == 0`; keep existing nonzero IDs. This is an application persistence strategy, not a requirement for every mapper. The example values below assume a fresh generator sequence; do not depend on particular numeric values in application code.
 
 ### CreateDataRow Mapper methods
 
@@ -270,6 +274,8 @@ public static Object[] CreateDataRow(ChildRecord obj)
 
 So after the Mappers do their work, the stored procedure receives the following table valued parameters: 
 
+These illustrative numbers follow the mapper-based order used here: materialize all grand records, then all records, then all children. The article's explicit depth-first preparation loop assigns different numbers. Both work because the relationships use consistent keys, not the numerical sequence itself.
+
 @GrandRecords
 
 |Id           |Name  |
@@ -306,7 +312,9 @@ If a record does not exist in a table ```inserted.id``` contains the new Id and 
 
 So the technique "to save all three tables with correct foreign keys" is to collect InsertedId-ParamId pairs from the first table and translate those values for the second. And do the same for the second and third tables.
 
-Here is the stored procedure which saves our object graphs:
+Both child sources below translate foreign keys through `INNER JOIN` to an ID map. The TVP parameters remain `READONLY`: never try to `UPDATE` an input TVP to replace temporary IDs. Each supplied child must belong to a supplied parent; otherwise an inner join can omit it.
+
+Here is the SQL Server 2012+ stored procedure for the reduced teaching schema. It wraps all three merges in a transaction and commits or rolls back only when it started that transaction. An existing caller-owned transaction remains the caller's responsibility; an error must reach that owner so it can roll back.
 
 ```SQL
 
@@ -317,6 +325,10 @@ create procedure dbo.SaveGrandRecords
 as
 begin
     set nocount on;
+
+    declare @StartTranCount int = @@trancount;
+    begin try
+        if @StartTranCount = 0 begin transaction;
 
     declare @GrandRecordIds table (  -- translation table
         InsertedId  int  primary key, 
@@ -431,25 +443,48 @@ begin
         
     when not matched by source and target.RecordId in (select InsertedId from @RecordIds) then
         delete;
+
+        if @StartTranCount = 0 commit transaction;
+    end try
+    begin catch
+        if @StartTranCount = 0 and xact_state() <> 0 rollback transaction;
+        throw;
+    end catch;
 end;
 
 ```
 
-### Important notice
+### Ordering and deadlocks
 
-```
-In the MERGE statement the source and the target tables 
-  MUST have clustered indexes on their join columns!
-This prevents deadlocks and guarantees insertion order.
-```
+Keep source keys unique and index the relevant join columns. The sample UDTTs use `PRIMARY KEY CLUSTERED` on `Id`, matching the `source.Id = target.Id` predicates. These indexes support efficient matching; they do not guarantee that a `MERGE` is deadlock-free or processes its rows in source-ID order. The [original article retains its historical assertion and explains the correction](https://github.com/lobodava/artisan-orm/blob/master/articles/01-object-graph-saving.md#410-clarification-what-the-indexes-actually-guarantee). See also [MERGE index guidance](https://learn.microsoft.com/en-us/sql/t-sql/statements/merge-transact-sql#index-best-practices).
 
-The _join columns_ are in ```as source on source.Id = target.Id``` line of MERGE statement.
+The graph algorithm uses `OUTPUT inserted.Id, source.Id` to capture a pair for the same affected row. Its next stage joins `ids.ParamId = r.GrandRecordId`, so children receive the correct parent ID even if the parents were processed in another order. Do not zip input and output arrays by position or calculate a new ID from the preceding one. SQL Server does not promise matching order between table changes and rows written by `OUTPUT`; see the [OUTPUT remarks](https://learn.microsoft.com/en-us/sql/t-sql/queries/output-clause-transact-sql#remarks).
 
-That is why the User Defined Table Types have ```primary key clustered``` in their definitions.
+Use the mechanism that matches the required kind of order:
 
-That is why the Negative Identities are ever increasing and start with MinValue.
+| Requirement | Contract |
+| --- | --- |
+| Preserve parent-child relationships | Capture source/generated key pairs and translate by key. |
+| Preserve a collection's display or business order | Save an explicit position such as `SortOrder`, then read with an outer `ORDER BY`. |
+| Assign identity values in input order for an insert-only batch | Use `INSERT ... SELECT ... ORDER BY` with a deterministic source ordering. This controls identity computation, not physical insertion order. |
+| Make parents available before inserting children | Execute the parent and child statements sequentially within the same transaction. |
 
-Note also the definition of foreign keys in the permanent tables. They contain `on delete cascade` clause, which helps to delete child records when deleting parent records in MERGE statement.
+For application ordering, assign a position within each parent's collection, include it in the TVP and persistent table, and insert/update it in the procedure. Read with an order such as `ORDER BY GrandRecordId, SortOrder, Id`, using the key as a deterministic tie-breaker. A manual mapper can derive the position from the collection; the C# model need not mirror every TVP column. `SortOrder` is a proposed application schema extension, not a column already present in the current sample.
+
+The narrower identity-allocation guarantee belongs to the documented `INSERT ... SELECT ... ORDER BY` form. It does not extend to `MERGE`, physical insertion order, or global commit chronology. See [INSERT limitations](https://learn.microsoft.com/en-us/sql/t-sql/statements/insert-transact-sql#limitations-and-restrictions) and the article's [standalone ordered-insert example](https://github.com/lobodava/artisan-orm/blob/master/articles/01-object-graph-saving.md#a-practical-recipe-for-preserving-application-order).
+
+Deadlocks need a separate concurrency policy: use consistent resource access order, short transactions, appropriate indexes and isolation, and inspect the actual deadlock graph. Artisan.Orm supplies no automatic retry policy. A bounded retry must repeat the whole transaction after rollback, coordinate caller-owned transactions, and account for external side effects. See [transaction retry guidance](Transactions#deadlocks-and-retries), including the distinction between the `THROW;` example above and the current sample's error-number-changing `RAISERROR` wrappers.
+
+### Snapshot semantics and the current sample
+
+This procedure deletes omitted records only within the supplied grand-record IDs, and omitted child records only within the supplied surviving record IDs. It does not replace the entire database graph. The sample foreign keys use `ON DELETE CASCADE`, so deleting a record also removes its child records.
+
+Send complete descendant collections for the branches being saved; this is a snapshot operation, not a partial patch. A grand record not supplied in the top-level TVP is left unchanged.
+
+The current [RecordTableType](https://github.com/lobodava/artisan-orm/blob/master/Database/4.%20Types/RecordTableType.sql) contains nine columns: `Id`, `GrandRecordId`, `Name`, `RecordTypeId`, `Number`, `Date`, `Amount`, `IsActive`, and `Comment`. The three-column TVP and mapper on this page belong to the reduced teaching schema. Use the current type, mapper and procedure as a set when targeting the sample database.
+
+The current `SaveGrandRecords` procedure returns three ordered result sets. Its repository materializes a new saved graph and joins those results. Use that returned graph for the generated positive IDs: sending TVPs prepares temporary IDs in the input objects, but does not rewrite those input objects with their final database IDs.
+
 ***
 
 
@@ -458,5 +493,5 @@ See also full examples of:
 * [mappers](https://github.com/lobodava/artisan-orm/tree/master/Tests/DAL/GrandRecords/Models)
 * [negative identities](https://github.com/lobodava/artisan-orm/blob/master/Artisan.Orm/NegativeIdentity.cs)
 * [repository](https://github.com/lobodava/artisan-orm/blob/master/Tests/DAL/GrandRecords/Repository.cs)
-* [repository tests](https://github.com/lobodava/artisan-orm/blob/master/Tests/GrandRecordRepositoryTest.cs)
+* [repository tests](https://github.com/lobodava/artisan-orm/blob/master/Tests/Tests/GrandRecordRepositoryTest.cs)
 * Background reading (long-form): [How to Save an Object Graph in Master-Detail Relationship with One Stored Procedure](https://github.com/lobodava/artisan-orm/blob/master/articles/01-object-graph-saving.md)
