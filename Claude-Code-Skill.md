@@ -14,8 +14,9 @@ The skill provides context that is easy to miss when working from general ADO.NE
 | --- | --- |
 | Repositories and stored procedures | Which callbacks configure commands, which must execute them, and how connections are owned |
 | Mappers | Reader column order and nullability, `RequiredMethod`, registered versus automatic mapping, and analyzer diagnostics |
-| Parameters and TVPs | SQL types and sizes, the correct `AddTableParam` overload, UDTT column order, and string normalization flags |
-| Reads and asynchronous code | Multiple result sets, reader lifetime, streaming, and cancellation boundaries |
+| Parameters and TVPs | Typed `SqlParam` factories, SQL types and sizes, mapped/automatic TVP overloads, UDTT column order, and normalization flags |
+| Reads and asynchronous code | Repository/command/reader choices, dynamic and compact rows, dictionaries, multiple results, streaming, and cancellation |
+| Bulk copy and generation | Mapped/automatic bulk inserts, buffering and transaction ownership, and review of generated C#/SQL scaffolding |
 | Writes and object graphs | Borrowed transaction ownership, temporary IDs, key-pair correlation, explicit application order, and deadlock boundaries |
 | DataReply | Optional status/message protocol, successful payload handling, explicit JSON settings, and application HTTP policy |
 
@@ -38,13 +39,18 @@ The skill lives in the repository root under `.claude/skills/artisan-orm/`:
         reading-and-mapping.md
         parameters-and-types.md
         writes-and-transactions.md
+        execution-levels.md
+        result-shapes.md
+        bulk-copy.md
+        code-generation.md
       evals/
         evals.json
+        running-evals.md
 ```
 
 `SKILL.md` defines when the skill applies and directs Claude to the relevant reference. The references hold detailed contracts and examples. The parameter reference links to the shared `User` model and mapper in the reading reference, so copying only `SKILL.md` loses required context.
 
-`evals/evals.json` contains verification scenarios for skill maintainers. It is not application code and is not needed for ordinary repository tasks.
+`evals/evals.json` contains verification scenarios for skill maintainers; `evals/running-evals.md` defines the evaluation protocol. These are not application code and are not needed for ordinary repository tasks.
 
 ## Use it in this repository or another application
 
@@ -95,27 +101,18 @@ The analyzer cannot verify that a SELECT returns the expected ordinal positions,
 
 ## Verification scenarios
 
-The repository includes fourteen [skill scenarios](https://github.com/lobodava/artisan-orm/blob/master/.claude/skills/artisan-orm/evals/evals.json):
+The repository includes 27 [skill scenarios](https://github.com/lobodava/artisan-orm/blob/master/.claude/skills/artisan-orm/evals/evals.json), with 136 assertions. They cover:
 
-- Existing Artisan.Orm code where the request does not mention the library.
-- An unrelated EF Core application, where the skill should not be selected.
-- A SQL-only request without Artisan.Orm context, where it should not be selected.
-- Explicit adoption of the library in a new application.
-- `RequiredMethod` declarations versus the needs of actual operations.
-- TVP examples that depend on the shared model and mapper.
-- Direct use of the corrected string-parameter flags.
-- An older consumer package whose fixes and analyzer availability are unverified.
-- Supplied scalar/nullable factories and first-row preservation.
-- Borrowing an external transaction without taking ownership.
-- Mapping and procedure-cache isolation across schemas and connections.
-- Graph key correlation, persisted ordering, identity allocation, and deadlock handling.
-- Folder recalculation and full-width hierarchy codes.
-- Optional DataReply with explicit JSON field/status configuration.
+- Existing Artisan.Orm code, explicit adoption, mapper requirements, and shared TVP examples.
+- String flags, result projections, transaction ownership, caches, SQL hierarchy fixes, and DataReply.
+- Bulk-copy mapping and buffering, dynamic/dictionary/compact results, output/JSON/date parameters, and rowversion helpers.
+- Code-generation review and choosing repository, command, or reader entry points.
+- Negative selection cases for unrelated EF Core, SQL-only, plain SqlClient bulk-copy, and JSON tasks.
 
-These cases describe expected behavior; their presence is not evidence that every execution passes. Earlier eight-case Claude runs do not validate the six newer behavior cases or this updated skill revision. Record a new run when checking the current version. Automatic selection and the correctness of the resulting answer are separate checks.
+The six selection cases each have three independent attempts in a complete evaluation, giving 39 sessions. Counts describe the current scenario inventory; they are not a claim that every execution or the newest skill revision passes. Automatic selection and answer correctness are separate checks. Preserve earlier reports as evidence for their frozen revisions, and report any partial smoke check as partial. The tests and compiler remain authoritative for executable code.
 
 For an activation check, use a fresh session and isolated project context without explicitly invoking the skill or supplying expected answers. Inspect actual skill invocation and loading in the execution log. A direct file read, a failed invocation, and a successful skill load are different observations. Authentication or other infrastructure failures are inconclusive, rather than successful non-selection. Record the Claude Code version and model with the results.
 
-The TVP scenario already refers to an opened skill reference, so it primarily checks example dependencies and provides weaker evidence of unsolicited discovery. See the skill's [evaluation instructions](https://github.com/lobodava/artisan-orm/blob/master/.claude/skills/artisan-orm/SKILL.md#evaluate-skill-changes) for the maintenance workflow.
+The TVP scenario already refers to an opened skill reference, so it primarily checks example dependencies and provides weaker evidence of unsolicited discovery. See the [evaluation protocol](https://github.com/lobodava/artisan-orm/blob/master/.claude/skills/artisan-orm/evals/running-evals.md) for the maintenance workflow.
 
-See also: [Getting Started](Getting-Started), [Mappers](Mappers), [RequiredMethod](RequiredMethod-for-MapperFor-Attribute), [table parameters](cmd.AddTableParam), and [DataReply](Artisan-Way-of-Data-Reply).
+See also: [SqlParam factories](SqlParam), [Getting Started](Getting-Started), [Mappers](Mappers), [RequiredMethod](RequiredMethod-for-MapperFor-Attribute), [table parameters](cmd.AddTableParam), and [DataReply](Artisan-Way-of-Data-Reply).

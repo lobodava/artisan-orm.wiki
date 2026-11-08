@@ -17,6 +17,7 @@
     * [ReadToDictionary & ReadAsDictionary](https://github.com/lobodava/artisan-orm/wiki/ReadToDictionary-and-ReadAsDictionary-extension-methods)
 
 * [SqlCommand Extensions](https://github.com/lobodava/artisan-orm/wiki/SqlCommand-Extensions)
+    * [SqlParam typed parameter factories](https://github.com/lobodava/artisan-orm/wiki/SqlParam)
     * [CommandType and CommandText configuration](https://github.com/lobodava/artisan-orm/wiki/CommandType-and-CommandText-configuration)
     * [SqlCommand "AddParam" extensions](https://github.com/lobodava/artisan-orm/wiki/SqlCommand-%22AddParam%22-extensions)
     * [SqlCommand extensions for SqlDataReader execution](https://github.com/lobodava/artisan-orm/wiki/SqlCommand-extensions-for-SqlDataReader-execution)
