@@ -11,7 +11,7 @@ All four APIs have overloads with and without an `IsolationLevel`; when omitted,
 
 Inside `action`, commands created through `GetByCommand` / `ExecuteCommand` / `Read*` / `Execute*` on the same repository attach to its active `SqlTransaction`. A second repository instance does not implicitly share it. These helpers do not implement nested transactions or savepoints; do not start one inside another on the same repository.
 
-The ownership behavior on this page describes the source being prepared for **4.1.0**. In that contract, all four helpers reject an already attached transaction instead of replacing it. Check an older installed package before assuming it includes these fixes.
+In **4.1.0**, all four helpers reject an already attached transaction. The caller retains ownership of an external transaction and its connection.
 
 ### Sharing an external transaction
 

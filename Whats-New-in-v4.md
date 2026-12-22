@@ -1,4 +1,4 @@
-Artisan.Orm 4.0 is a multi-targeting refresh of the library. Most API additions are additive, but check target-framework compatibility and the configuration changes below when migrating an older application. The subsequent fixes and migration guidance are documented in [Preparing for 4.1.0](Whats-New-in-v4.1).
+Artisan.Orm 4.0 is a multi-targeting refresh of the library. Most API additions are additive, but check target-framework compatibility and the configuration changes below when migrating an older application. The subsequent fixes and migration guidance are documented in [What's New in 4.1.0](Whats-New-in-v4.1).
 
 ### Targets
 
@@ -32,11 +32,11 @@ Pair them with `MergeJoin` to assemble parent / child object graphs from a singl
 
 `ReadToAsyncEnumerable<T>` / `ReadAsAsyncEnumerable<T>` — for queries that return more rows than you want to buffer, stream them one at a time with cancellation support. See [Streaming with IAsyncEnumerable](Streaming-Async-Enumerable).
 
-#### JSON parameters (NET6+)
+#### JSON parameters (.NET 8 and .NET 10)
 
 `AddJsonParam<T>(name, value)` — serialises a CLR object to JSON and binds it to an `nvarchar(max)` parameter for parsing on the SQL side via `OPENJSON`.
 
-#### `DateOnly` / `TimeOnly` parameters and reads (NET6+)
+#### `DateOnly` / `TimeOnly` parameters and reads (.NET 8 and .NET 10)
 
 * `AddDateParam(DateOnly)` / `AddTimeParam(TimeOnly)` — both nullable variants
 * `dr.GetDateOnly(...)` / `dr.GetTimeOnly(...)` — with nullable and default-value overloads
@@ -68,13 +68,13 @@ Async siblings added for previously sync-only APIs: `ReadToTreeAsync`, `ReadToTr
 
 ### Dependency updates in the initial v4 refresh
 
-The initial v4 refresh used `Microsoft.Data.SqlClient` 7.0.1 and an explicit `Microsoft.SourceLink.GitHub` 10.0.203 reference. The current working tree has subsequent changes below; consult the package actually installed when reproducing an older release.
+The initial v4 refresh used `Microsoft.Data.SqlClient` 7.0.1 and an explicit `Microsoft.SourceLink.GitHub` 10.0.203 reference.
 
-### Changes being prepared for 4.1.0
+### Changes in 4.1.0
 
-The complete [4.1.0 overview](Whats-New-in-v4.1) covers corrected read factories, external transaction ownership, cache isolation, sample hierarchy SQL, and graph-ordering/deadlock guidance. The updates are recorded in the 4.1.0 section of [CHANGELOG.md](https://github.com/lobodava/artisan-orm/blob/master/CHANGELOG.md). They are not a claim that an already downloaded v4 package includes them.
+The [4.1.0 overview](Whats-New-in-v4.1) covers [`SqlParam` factories](SqlParam), corrected read factories, external transaction ownership, cache isolation, sample hierarchy SQL, and guidance on graph ordering and deadlocks. See the [changelog](https://github.com/lobodava/artisan-orm/blob/master/CHANGELOG.md) for compatibility notes.
 
-* A repository [Claude Code skill](Claude-Code-Skill) provides guidance and examples for applications using Artisan.Orm. It targets the planned 4.1.0 contract and includes verification scenarios.
+* The repository's [Claude Code skill](Claude-Code-Skill) includes guidance, examples, and verification scenarios for Artisan.ORM 4.1.0.
 * `trimToNull` now applies its returned value in all four variable-length string parameter helpers. Sized helpers also apply `truncate`; trimming precedes truncation or length validation. See [AddParam extensions](https://github.com/lobodava/artisan-orm/wiki/SqlCommand-%22AddParam%22-extensions).
 * `CheckForDataReplyException` accepts an explicit `Ok` status and advances directly to payload. See [DataReply](Artisan-Way-of-Data-Reply).
 * Mapper requirements are also checked by the bundled Roslyn analyzer (`ART001`–`ART007`). Its compiler host needs Roslyn 4.8 or later; runtime checks remain. `AllMain` now requires `CreateObject`, `CreateDataTable`, and `CreateDataRow` consistently. See [RequiredMethod](RequiredMethod-for-MapperFor-Attribute) and [compile-time mapper validation (Roslyn)](Compile-time-Mapper-Validation).

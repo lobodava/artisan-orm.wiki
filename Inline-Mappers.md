@@ -43,7 +43,7 @@ IList<(byte Id, string Code)> roles = cmd.ReadToList(dr =>
 
 ### Scalar projections and SQL NULL in 4.1.0
 
-In the source being prepared for 4.1.0, a supplied factory controls every row actually read, including scalar and nullable outputs. SQL NULL in column zero does not bypass it. The factory chooses the source columns and handles null substitution itself:
+In 4.1.0, a supplied factory controls every row actually read, including scalar and nullable outputs. SQL NULL in column zero does not bypass it. The factory chooses the source columns and handles null substitution itself:
 
 ```csharp
 using var cmd = repo.CreateCommand("SELECT CAST(NULL AS int) AS Ignored, 7 AS Value;");

@@ -1,6 +1,6 @@
 > **Background reading.** This page is a quick reference for the negative-identities + MERGE-with-translation-tables technique. The full long-form story behind it — *why* the problem is hard, *how* the pattern was found, and *which* trade-offs it makes — is in the re-published article: [How to Save an Object Graph in Master-Detail Relationship with One Stored Procedure](https://github.com/lobodava/artisan-orm/blob/master/articles/01-object-graph-saving.md).
 
-> **4.1.0 preparation.** This page keeps a reduced teaching schema and mapper-driven preparation example. It is not a deployment script for the current sample: the current Record TVP has nine columns, and the repository returns a saved graph. Use the linked current SQL types and mappers together. Version 4.1.0 is being prepared; this does not announce a published package.
+> **4.1.0 sample.** This walkthrough uses a simplified schema and prepares the graph in the mappers. The 4.1.0 sample uses a nine-column Record TVP and returns the saved graph. To run that sample, use the linked SQL types and mappers together.
 
 ### Object graph from web client
 

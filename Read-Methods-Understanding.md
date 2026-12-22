@@ -33,13 +33,13 @@ In order to fetch data from a database the Artisan.Orm has a bunch of `Read` met
 * `As`-methods use [automapping](https://github.com/lobodava/artisan-orm/wiki/Auto-Mapping) 
 * `To`-methods can also be used with [inline mappers](https://github.com/lobodava/artisan-orm/wiki/Inline-Mappers)
 
-### Corrections in the source being prepared for 4.1.0
+### Corrections in 4.1.0
 
 Synchronous command scalar enumeration now returns every row, including the first row of one-row and nullable result sets. No initial `Read()` or skipped-row workaround is needed before the enumerable helper.
 
 An explicitly supplied `createFunc` controls each row actually read, even when its result is `int`, `int?`, or `string`, and even when column zero is SQL NULL. It can read another column, substitute a value, or return null. The list, array, enumerable, async-stream, and multi-result factory paths follow that rule. Without a factory, simple types use the default scalar path. See [Inline Mappers](Inline-Mappers) and [read projection regressions](https://github.com/lobodava/artisan-orm/blob/master/Tests/Tests/ReadProjectionRegressionTest.cs).
 
-These corrections do not change the lifetime and cancellation boundaries documented below. They describe the upcoming release's source contract, not a guarantee about an older installed package.
+These projection fixes leave the lifetime and cancellation rules below unchanged.
 
 Read operations are available at three levels, with overloads and lifetime responsibilities that differ between them:
 * Base level, 

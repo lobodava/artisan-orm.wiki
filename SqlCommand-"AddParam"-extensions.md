@@ -37,7 +37,7 @@ See examples of the "AddParam" extensions in [SqlParameterTest.cs](https://githu
 
 ### String normalization: `trimToNull` and `truncate`
 
-This section describes the corrected source contract being prepared for **4.1.0**. The fix is recorded in the **4.1.0** section of [CHANGELOG.md](https://github.com/lobodava/artisan-orm/blob/master/CHANGELOG.md); check whether an installed NuGet package includes it. Earlier implementations called the string helpers but discarded their return values.
+Starting with **4.1.0**, the string parameter helpers bind the normalized value. Earlier versions discarded the return values of the normalization helpers. See the [changelog](https://github.com/lobodava/artisan-orm/blob/master/CHANGELOG.md) for upgrade guidance.
 
 | Method | Size | Optional flags |
 | --- | --- | --- |

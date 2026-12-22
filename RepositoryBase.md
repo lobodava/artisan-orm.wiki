@@ -1,4 +1,4 @@
-`RepositoryBase` is the base class for custom repositories. It uses one `SqlConnection` and attaches its current `SqlTransaction` to commands created by inherited methods. In the source being prepared for 4.1.0, connection ownership depends on the constructor: a connection-string repository owns its new connection; a repository constructed with an external transaction borrows that transaction's existing connection.
+`RepositoryBase` is the base class for custom repositories. It uses one `SqlConnection` and attaches its current `SqlTransaction` to commands created by inherited methods. In 4.1.0, a repository constructed with a connection string owns its new connection. A repository constructed with an external transaction borrows that transaction's existing connection.
 
 ```C#
 public class UserRepository : RepositoryBase
@@ -40,7 +40,7 @@ With a non-null transaction, the second overload uses `transaction.Connection`, 
 
 The external transaction and connection remain caller-owned. Disposing or asynchronously disposing a borrowing repository does not commit, roll back, close, or dispose either resource. The constructor rejects a completed or disposed transaction whose connection is no longer available. `BeginTransaction*` and `RunInTransaction*` reject an already attached transaction; they are not savepoint helpers. The ownership choice is made by the constructor, so assigning the public `Transaction` property on an independently created repository is not a substitute for this constructor.
 
-For sharing one active transaction between repositories, see the [external-transaction example](Transactions#sharing-an-external-transaction). These fixes describe the upcoming 4.1.0 source contract, not a guarantee about older packages.
+To share one active transaction between repositories, see the [external transaction example](Transactions#sharing-an-external-transaction).
 
 ### Public surface
 

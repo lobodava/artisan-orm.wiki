@@ -12,7 +12,7 @@ var childRecords  = reader.ReadToList<ChildRecord>();
 
 These materializing extensions accept `bool getNextResult = true`; pass `false` to retain the current result set. Do not add another `NextResult()` after a default read. Reader-level `ReadToAsyncEnumerable` / `ReadAsAsyncEnumerable` are different: they stream only the current result set and do not advance it. Advance explicitly after enumeration when needed.
 
-In the source being prepared for 4.1.0, overloads with an explicit `createFunc` invoke it for each row they read, including scalar/nullable projections and rows whose first column is SQL NULL. The factory controls null handling; the reader does not replace its result with column-zero scalar conversion. Empty result sets do not invoke the factory, and the `getNextResult` policy remains unchanged. See [Inline Mappers](Inline-Mappers) for an example.
+In 4.1.0, overloads with an explicit `createFunc` invoke it for each row they read, including scalar/nullable projections and rows whose first column is SQL NULL. The factory controls null handling; the reader does not replace its result with column-zero scalar conversion. Empty result sets do not invoke the factory, and the `getNextResult` policy remains unchanged. See [Inline Mappers](Inline-Mappers) for an example.
 
 SqlDataReader extensions for data reading:
 

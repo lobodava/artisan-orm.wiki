@@ -4,7 +4,7 @@ Artisan.Orm discovers mappers by reflection. The Roslyn analyzer checks their co
 
 The central contract is the second argument of `MapperFor`: **`RequiredMethod` declares what a mapper promises to support**. The analyzer checks that promise as well as the requirements of actual Artisan calls.
 
-> **Availability:** this page describes the analyzer and fixes being prepared for **4.1.0**. Do not assume that an older installed `Artisan.ORM` package includes them. See [4.1.0 mapper self-checks](Whats-New-in-v4.1#mapper-self-checks).
+> The [Artisan.ORM 4.1.0 NuGet package](https://www.nuget.org/packages/Artisan.ORM/4.1.0) includes the analyzer. See [4.1.0 mapper self-checks](Whats-New-in-v4.1#mapper-self-checks).
 
 ## Why `RequiredMethod` is useful for self-checking
 
@@ -152,7 +152,7 @@ Checks follow reflection lookup and delegate compatibility rather than requiring
 
 ## Using the analyzer in Visual Studio and builds
 
-For a package built from the current source, a normal C# `PackageReference` to `Artisan.ORM` loads the bundled analyzer automatically. No separate analyzer package, registration, or source generator is needed. The compiler host must provide Roslyn 4.8 or later, such as .NET SDK 8.0.100 or later; this requirement is independent of the application's target framework. Explicitly disabling analyzers through MSBuild settings disables these checks.
+A normal C# `PackageReference` to `Artisan.ORM` 4.1.0 loads the bundled analyzer automatically. No separate analyzer package, registration, or source generator is needed. The compiler host must provide Roslyn 4.8 or later, such as .NET SDK 8.0.100 or later. This requirement is independent of the application's target framework. Explicitly disabling analyzers through MSBuild settings disables these checks.
 
 The analyzer runs during builds and live document analysis. Visual Studio can show diagnostics at the attribute or operation in the editor and in **Build + IntelliSense**. Active-document checks do not require full-solution background analysis; registrations in other source files and referenced assemblies are still considered.
 

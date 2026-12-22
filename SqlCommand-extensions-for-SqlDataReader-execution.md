@@ -26,7 +26,7 @@ Artisan.Orm provides the following `SqlCommand` extensions which can be used wit
 
 ### Async and streaming variants
 
-In the 4.1.0 preparation source, synchronous scalar enumeration includes the first row, and supplied factories are honored for scalar/nullable results as well as objects. SQL NULL in column zero does not suppress a supplied factory; it owns null handling and may read any column. See [Inline Mappers](Inline-Mappers) for the projection contract and [Read Methods Understanding](Read-Methods-Understanding) for the version-specific corrections.
+In 4.1.0, synchronous scalar enumeration includes the first row, and supplied factories are honored for scalar/nullable results as well as objects. SQL NULL in column zero does not suppress a supplied factory; it owns null handling and may read any column. See [Inline Mappers](Inline-Mappers) for the projection contract and [Read Methods Understanding](Read-Methods-Understanding) for the version-specific corrections.
 
 Materializing operations have async variants such as `ReadToAsync`, `ReadToListAsync`, and `ReadAsListAsync`. Deferred asynchronous streams use the names `ReadToAsyncEnumerable` / `ReadAsAsyncEnumerable`, not `ReadToEnumerableAsync`.
 

@@ -160,7 +160,7 @@ The full design — schema, indexing strategy, and how the two representations s
 
 The sample uses `dbo.SaveFolder` with `@WithHidReculc`, exposed in C# as `SaveFolder(folder, withHidReorder: true)`. There is no separate deployed `SaveFolderWithHidReculc` procedure. Its helper is named `dbo.RecalcSubFolderHids`; the source filename retains the historical `ReculcSubFolderHids.sql` spelling.
 
-Three SQL corrections are included in the source being prepared for 4.1.0:
+The 4.1.0 sample database includes three SQL corrections.
 
 - The old parent's path prefix comes from `@OldParentHid`, not the integer `@OldParentId`.
 - The initial `ROW_NUMBER() OVER (PARTITION BY ParentId ORDER BY Name, Id)` numbers old and new sibling groups independently after a move.

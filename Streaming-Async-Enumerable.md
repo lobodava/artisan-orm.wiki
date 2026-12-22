@@ -25,7 +25,7 @@ Use `ReadToList<T>` when:
 
 Both exist on `SqlCommand`, `RepositoryBase`, and `SqlDataReader`. The command/repository variants own the reader they create. The reader variants use a reader already owned by the caller and do not advance to another result set.
 
-Command and reader overloads can also accept an explicit factory. In the source being prepared for 4.1.0, that factory handles each row even when its output is scalar/nullable and column zero is SQL NULL. It chooses the source columns and null substitution. Without a factory, the normal registered-mapper/scalar path applies. See [Inline Mappers](Inline-Mappers); this correction does not change the lifetime and cancellation boundaries below.
+Command and reader overloads can also accept an explicit factory. In 4.1.0, that factory handles each row even when its output is scalar/nullable and column zero is SQL NULL. It chooses the source columns and null substitution. Without a factory, the normal registered-mapper/scalar path applies. See [Inline Mappers](Inline-Mappers); this correction does not change the lifetime and cancellation boundaries below.
 
 ### Basic example
 

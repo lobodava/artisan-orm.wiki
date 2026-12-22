@@ -1,11 +1,16 @@
 To start using Artisan.Orm:
 
-1. Install the [NuGet package](https://www.nuget.org/packages/Artisan.ORM/), or add the [Artisan.Orm](https://github.com/lobodava/artisan-orm/tree/master/Artisan.Orm) project to your solution.
+1. Install [Artisan.ORM 4.1.0 from NuGet](https://www.nuget.org/packages/Artisan.ORM/4.1.0) in your application project.
 
-2. Add the connection string to your configuration. For modern .NET (.NET 6 / 8 / 10):
+    ```shell
+    dotnet add package Artisan.ORM --version 4.1.0
+    ```
+
+    The package includes the [Roslyn mapper analyzer](Compile-time-Mapper-Validation). If you add the [Artisan.Orm project](https://github.com/lobodava/artisan-orm/tree/master/Artisan.Orm) directly to your solution, [reference the analyzer separately](Compile-time-Mapper-Validation#using-the-analyzer-in-visual-studio-and-builds).
+
+2. Add the connection string to your application's `appsettings.json`. This example uses a local SQL Server Express instance.
 
     ```json
-    // appsettings.json
     {
       "ConnectionStrings": {
         "DatabaseConnection": "Data Source=.\\SQLEXPRESS;Initial Catalog=Artisan;Integrated Security=True;TrustServerCertificate=True;"
@@ -13,58 +18,46 @@ To start using Artisan.Orm:
     }
     ```
 
-    For .NET Framework, use the `<connectionStrings>` section in `Web.config` or `App.config` and read it through `ConfigurationManager`.
+    For .NET Framework, install the [older 2.x package line](Whats-New-in-v4#targets). Use the `<connectionStrings>` section in `Web.config` or `App.config` and read it through `ConfigurationManager`.
 
     See [About Connection Strings](About-Connection-Strings) for environment-specific overrides, user secrets, and connection pooling notes.
 
-3. Create a repository class deriving from `Artisan.Orm.RepositoryBase`. The base class takes the connection string explicitly:
+3. Define a model and a read-only [mapper](Mappers). This example reads the first two columns of the sample [`dbo.GetUserById`](https://github.com/lobodava/artisan-orm/blob/v4.1.0/Database/5.%20Procedures/Users/GetUserById.sql) result, `Id` and `Login`. The [sample database](https://github.com/lobodava/artisan-orm/tree/v4.1.0/Database) must be deployed separately.
 
-    ```C#
+    ```csharp
     using Artisan.Orm;
+    using Microsoft.Data.SqlClient;
 
-    public class UserRepository : RepositoryBase
+    public sealed record User(int Id, string Login);
+
+    [MapperFor(typeof(User), RequiredMethod.CreateObject)]
+    public static class UserMapper
+    {
+        public static User CreateObject(SqlDataReader reader) =>
+            new User(reader.GetInt32(0), reader.GetString(1));
+    }
+    ```
+
+4. Create a repository in the same file. [`SqlParam`](SqlParam) creates typed parameters for the stored procedures. `ReadTo<User>` uses the mapper above and returns `null` if no row matches.
+
+    ```csharp
+    public sealed class UserRepository : RepositoryBase
     {
         public UserRepository(string connectionString) : base(connectionString) { }
+
+        public User? GetUserById(int id) =>
+            ReadTo<User>("dbo.GetUserById", SqlParam.Int("@Id", id));
+
+        public int DeleteUser(int userId) =>
+            Execute("dbo.DeleteUser", SqlParam.Int("@UserId", userId));
     }
     ```
 
-    When the repository is instantiated, `RepositoryBase` creates a `SqlConnection` and leaves it closed. The connection is opened on demand by `Read*` / `Execute*` methods and closed back when they finish.
+    `Execute` returns the procedure's integer return code. The sample [`dbo.DeleteUser`](https://github.com/lobodava/artisan-orm/blob/v4.1.0/Database/5.%20Procedures/Users/DeleteUser.sql) returns `0` on success, `1` for a protected user and `2` when the user does not exist.
 
-4. Add your data-access methods on top of [the SqlCommand initialization helpers](RepositoryBase-methods-for-SqlCommand-initialization):
+    The [full sample repository](https://github.com/lobodava/artisan-orm/blob/v4.1.0/Tests/DAL/Users/Repository.cs) uses a [mapper for the complete User model](https://github.com/lobodava/artisan-orm/blob/v4.1.0/Tests/DAL/Users/Models/User.cs). For more control, use [command initialization helpers](RepositoryBase-methods-for-SqlCommand-initialization) with [SqlCommand extensions](SqlCommand-Extensions) and [SqlDataReader extensions](SqlDataReader-Extentions). See [Read Methods Understanding](Read-Methods-Understanding) for other result types.
 
-    ```C#
-    public User? GetUserById(int id)
-    {
-        return GetByCommand(cmd =>     // SqlConnection is still closed here
-        {
-            cmd.UseProcedure("dbo.GetUserById");
-            cmd.AddIntParam("@Id", id);
-
-            // The cmd.ReadTo extension opens SqlConnection,
-            // reads the data, closes SqlConnection, and returns the result.
-            return cmd.ReadTo<User>();
-        });
-    }
-
-    public void DeleteUser(int userId)
-    {
-        ExecuteCommand(cmd =>          // SqlConnection is closed here
-        {
-            cmd.UseProcedure("dbo.DeleteUser");
-            cmd.AddIntParam("@UserId", userId);
-        }
-        // After command configuration, ExecuteCommand opens SqlConnection,
-        // executes ExecuteNonQuery, and closes SqlConnection again.
-        );
-    }
-    ```
-
-    Read more about extension methods provided by Artisan.Orm:
-    * [Read Methods Understanding](Read-Methods-Understanding)
-    * [SqlCommand Extensions](SqlCommand-Extensions)
-    * [SqlDataReader Extensions](SqlDataReader-Extentions)
-
-5. **Repository lifetime.** `RepositoryBase` implements `IDisposable` and `IAsyncDisposable`. A repository instance owns one `SqlConnection` and a mutable `Transaction` field, so it is **not safe to share across concurrent operations** — treat one repository as one unit of work. Three idiomatic patterns:
+5. **Repository lifetime.** The constructor above creates a closed connection. The repository owns it and opens it on demand. When you pass an [external transaction](Transactions#sharing-an-external-transaction) to `RepositoryBase`, the caller owns both the transaction and its connection. Use a separate repository for each concurrent operation. `RepositoryBase` supports both `IDisposable` and `IAsyncDisposable`.
 
     **ASP.NET Core / DI containers** — register as `Scoped` and inject. The container disposes the repository at the end of the HTTP request automatically.
 
@@ -120,8 +113,8 @@ To start using Artisan.Orm:
     }
     ```
 
-6. Besides the repository class, you will typically also need:
+6. **Further reading.** Choose the features your repository uses.
 
-    * [Mappers](Mappers) (C#) for each type you read or save,
+    * [Mappers](Mappers) and [automatic mapping](Auto-Mapping) for reading and writing objects,
     * [User-defined table types](User-Defined-Table-Types) (T-SQL) for types you save,
     * [Stored procedures](Negative-identities-and-object-graph-saving) (T-SQL) to read, save, and delete objects.

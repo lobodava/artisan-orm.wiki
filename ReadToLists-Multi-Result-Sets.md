@@ -70,7 +70,7 @@ var (ids, names) = cmd.ReadToLists<int, string>(
     createFunc2: dr => dr.GetString(0));
 ```
 
-For the source being prepared for 4.1.0, each supplied factory is honored independently, including scalar/nullable outputs and SQL NULL in column zero. Its implementation may read a different column or supply a replacement value. Without a factory, the normal registered-mapper or scalar path applies. The synchronous and asynchronous multi-result overloads use the same projection contract; see [Inline Mappers](Inline-Mappers).
+For 4.1.0, each supplied factory is honored independently, including scalar/nullable outputs and SQL NULL in column zero. Its implementation may read a different column or supply a replacement value. Without a factory, the normal registered-mapper or scalar path applies. The synchronous and asynchronous multi-result overloads use the same projection contract; see [Inline Mappers](Inline-Mappers).
 
 ### Async + `CancellationToken`
 

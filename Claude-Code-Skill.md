@@ -2,7 +2,7 @@
 
 The Artisan.Orm repository includes a **Claude Code skill** that helps write, review, and debug applications using the library. It gives Claude library-specific guidance, working examples, and a map of the relevant APIs and source files.
 
-The skill is being prepared alongside **Artisan.Orm 4.1.0**. Its examples describe that release's source contract, including mapper validation, string normalization, explicit read factories, caller-owned transactions, scoped caches, corrected hierarchy SQL, and explicit `Ok` handling in DataReply. This is not a claim that a 4.1.0 package is already published. Check the version used by your application before applying an example to an older package.
+The skill targets [Artisan.ORM 4.1.0](https://www.nuget.org/packages/Artisan.ORM/4.1.0). Its examples cover mapper validation, string normalization, explicit read factories, caller-owned transactions, scoped caches, corrected hierarchy SQL, and explicit `Ok` handling in DataReply. Check your application's package version before applying an example to an older release.
 
 Source: [the artisan-orm skill folder](https://github.com/lobodava/artisan-orm/tree/master/.claude/skills/artisan-orm).
 

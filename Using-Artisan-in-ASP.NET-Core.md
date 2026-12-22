@@ -1,6 +1,6 @@
 A repository derived from `RepositoryBase` uses one `SqlConnection` and a mutable `Transaction` property, so it is **not safe to share across concurrent operations**. A unit of work is typically one HTTP request, one background work item, or one console operation. Scoped registration does not make parallel calls on the same repository safe.
 
-For the source being prepared for 4.1.0, a connection-string repository owns its connection; a repository constructed with an external transaction borrows that transaction's existing connection. The ordinary scoped registrations below use the owning form. Disposing a borrowing repository leaves the external transaction and connection with their caller. See [Transactions](Transactions) for the ownership contract and limitations in older packages.
+In 4.1.0, a repository constructed with a connection string owns its connection. The scoped registrations below use this form. A repository constructed with an external transaction borrows the transaction's existing connection. Disposing that repository leaves both resources with their caller. See [Transactions](Transactions).
 
 In ASP.NET Core, the DI container handles this for you: register repositories as `Scoped` and let the framework dispose them when each request ends.
 

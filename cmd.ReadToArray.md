@@ -14,7 +14,7 @@ This method:
 
 If ```select``` returns nothing, then ```ReadToArray<T>()``` returns an empty ```T[]```. 
 
-In the source being prepared for 4.1.0, a supplied `createFunc` handles each row, including scalar/nullable output types and SQL NULL in column zero. It controls the source columns and null substitution. The corresponding async factory overload follows the same contract. See [Inline Mappers](Inline-Mappers).
+In 4.1.0, a supplied `createFunc` handles each row, including scalar/nullable output types and SQL NULL in column zero. It controls the source columns and null substitution. The corresponding async factory overload follows the same contract. See [Inline Mappers](Inline-Mappers).
 
 ### Examples:
 

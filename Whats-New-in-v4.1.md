@@ -1,8 +1,17 @@
-# Preparing for Artisan.Orm 4.1.0
+# What's New in Artisan.ORM 4.1.0
 
-This page describes the source being prepared for **4.1.0**. It is not an announcement that a 4.1.0 package has been published. Check the package or source revision used by your application; the project version is now 4.1.0, but that alone does not establish publication. The [changelog](https://github.com/lobodava/artisan-orm/blob/master/CHANGELOG.md) records these changes, while [What's New in v4](Whats-New-in-v4) retains the earlier v4 overview.
+[NuGet package](https://www.nuget.org/packages/Artisan.ORM/4.1.0) · [GitHub release and downloads](https://github.com/lobodava/artisan-orm/releases/tag/v4.1.0)
+
+Artisan.ORM 4.1.0 adds typed `SqlParam` factories and a [Roslyn mapper analyzer](Compile-time-Mapper-Validation). It also fixes read projections, cancellation, transaction ownership, and parameter handling. See [Getting Started](Getting-Started) for installation, the [changelog](https://github.com/lobodava/artisan-orm/blob/master/CHANGELOG.md) for compatibility notes, and [What's New in v4](Whats-New-in-v4) for the earlier 4.0 overview.
 
 The library continues to target `netstandard2.1`, `net8.0`, and `net10.0`. The runtime and analyzer test projects target .NET 8 and .NET 10.
+
+## Typed SQL parameters
+
+[`SqlParam`](SqlParam) creates unattached SQL parameters for repository calls. For example, `SqlParam.Int("@Id", id)` uses the same SQL type and validation as `cmd.AddIntParam("@Id", id)`. Use `SqlParam.IntOutput` for an integer `OUTPUT` parameter, `SqlParam.ReturnValue()` for a procedure's `RETURN` code, and `SqlParam.Table` for table-valued parameters (TVPs).
+
+- Repository parameter arrays skip null entries. Passing a null collection to `SqlParam.Table` omits the parameter, including for `short` IDs. A non-null empty collection binds an empty TVP.
+- `ExecuteCommand` and `ExecuteCommandAsync` reuse a single valid integer return parameter. If a configuration callback needs that parameter, call `cmd.ReturnValueParam()` inside the callback.
 
 ## Corrected runtime contracts
 

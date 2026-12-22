@@ -1,6 +1,6 @@
 The `RepositoryBase(string connectionString)` constructor creates a closed `Microsoft.Data.SqlClient.SqlConnection` from the supplied connection string and exposes it through `Connection`. It does not discover application configuration by itself.
 
-In the source being prepared for 4.1.0, `RepositoryBase(transaction, connectionString)` uses the supplied active transaction's existing connection. The caller retains ownership of both resources: disposing this repository does not commit, roll back, close, or dispose them. A completed transaction is rejected, and transaction-start helpers reject an already attached transaction. See [Transactions](Transactions) for the ownership and commit rules.
+In 4.1.0, `RepositoryBase(transaction, connectionString)` uses the supplied active transaction's existing connection. The caller retains ownership of both resources: disposing this repository does not commit, roll back, close, or dispose them. A completed transaction is rejected, and transaction-start helpers reject an already attached transaction. See [Transactions](Transactions) for the ownership and commit rules.
 
 The following methods create a command, attach the repository's current transaction when present, invoke a callback, and dispose the command on exit:
 

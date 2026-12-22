@@ -14,7 +14,7 @@ This method:
 
 If ```select``` returns nothing, then ```ReadToList<T>()``` returns an empty ```List<T>```. 
 
-In the source being prepared for 4.1.0, an explicit `createFunc` handles every returned row, including scalar/nullable results and SQL NULL in column zero. Without a factory, simple types use the normal scalar path. When a destination list is supplied, rows are appended and that same list is returned; an empty result leaves it unchanged. See [Inline Mappers](Inline-Mappers).
+In 4.1.0, an explicit `createFunc` handles every returned row, including scalar/nullable results and SQL NULL in column zero. Without a factory, simple types use the normal scalar path. When a destination list is supplied, rows are appended and that same list is returned; an empty result leaves it unchanged. See [Inline Mappers](Inline-Mappers).
 
 ### Examples:
 

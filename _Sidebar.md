@@ -1,6 +1,6 @@
 [Home](https://github.com/lobodava/artisan-orm/wiki)
 
-* [Preparing for 4.1.0](https://github.com/lobodava/artisan-orm/wiki/Whats-New-in-v4.1)
+* [What's New in 4.1.0](https://github.com/lobodava/artisan-orm/wiki/Whats-New-in-v4.1)
 
 * [What's New in v4](https://github.com/lobodava/artisan-orm/wiki/Whats-New-in-v4)
 * [The Sample](https://github.com/lobodava/artisan-orm/wiki/The-Sample)
@@ -42,8 +42,8 @@
 
 **Reference**
 * [Output Parameters](https://github.com/lobodava/artisan-orm/wiki/Output-Parameters)
-* [JSON Parameters (NET6+)](https://github.com/lobodava/artisan-orm/wiki/Json-Parameters-NET6)
-* [DateOnly / TimeOnly (NET6+)](https://github.com/lobodava/artisan-orm/wiki/DateOnly-TimeOnly-NET6)
+* [JSON Parameters (.NET 8 and .NET 10)](https://github.com/lobodava/artisan-orm/wiki/Json-Parameters-NET6)
+* [DateOnly / TimeOnly (.NET 8 and .NET 10)](https://github.com/lobodava/artisan-orm/wiki/DateOnly-TimeOnly-NET6)
 
 **Patterns & integration**
 * [Using Artisan.Orm in ASP.NET Core](https://github.com/lobodava/artisan-orm/wiki/Using-Artisan-in-ASP.NET-Core)

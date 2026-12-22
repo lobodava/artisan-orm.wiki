@@ -1,6 +1,8 @@
-### Welcome to Artisan.Orm documentation wiki!
+### Artisan.ORM documentation
 
-* [Preparing for 4.1.0](https://github.com/lobodava/artisan-orm/wiki/Whats-New-in-v4.1)
+[Install Artisan.ORM 4.1.0](https://www.nuget.org/packages/Artisan.ORM/4.1.0) · [Release notes and downloads](https://github.com/lobodava/artisan-orm/releases/tag/v4.1.0)
+
+* [What's New in 4.1.0](https://github.com/lobodava/artisan-orm/wiki/Whats-New-in-v4.1)
 
 * [What's New in v4](https://github.com/lobodava/artisan-orm/wiki/Whats-New-in-v4)
 
@@ -61,9 +63,9 @@
 
 * [Output Parameters](https://github.com/lobodava/artisan-orm/wiki/Output-Parameters)
 
-* [JSON Parameters (NET6+)](https://github.com/lobodava/artisan-orm/wiki/Json-Parameters-NET6)
+* [JSON Parameters (.NET 8 and .NET 10)](https://github.com/lobodava/artisan-orm/wiki/Json-Parameters-NET6)
 
-* [DateOnly / TimeOnly (NET6+)](https://github.com/lobodava/artisan-orm/wiki/DateOnly-TimeOnly-NET6)
+* [DateOnly / TimeOnly (.NET 8 and .NET 10)](https://github.com/lobodava/artisan-orm/wiki/DateOnly-TimeOnly-NET6)
 
 ### Patterns & integration
 

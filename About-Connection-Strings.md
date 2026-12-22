@@ -7,7 +7,7 @@ public RepositoryBase(SqlTransaction? transaction, string connectionString);
 
 With only a connection string, or with a null transaction, the constructor creates an owned `SqlConnection` (left closed) and stores it on `Connection`. Individual read/execute operations open it when needed and close it afterward if they opened it.
 
-For the source being prepared for 4.1.0, a non-null external transaction instead supplies the actual connection: `Connection` is that transaction's existing `Connection`. The constructor's string is retained as `ConnectionString`, but it does not redirect work to a different database or open a second connection. The caller owns both borrowed resources, and repository disposal leaves them alive. A completed/disposed transaction is rejected. See [transaction ownership](Transactions#sharing-an-external-transaction); check older package behavior before relying on this fix.
+In 4.1.0, passing an active transaction sets `Connection` to the transaction's existing connection. The constructor still stores the supplied string in `ConnectionString` without opening a second connection or redirecting work to a different database. The caller owns both resources, which remain usable after repository disposal. The constructor rejects completed or disposed transactions. See [transaction ownership](Transactions#sharing-an-external-transaction).
 
 > Earlier versions of Artisan.Orm read the connection string from `Web.config` / `App.config` automatically by name, with optional per-machine and per-build-configuration overrides. From version 4.0 that machinery has been removed: pick whichever .NET configuration source you like and pass the resolved connection string to the constructor.
 

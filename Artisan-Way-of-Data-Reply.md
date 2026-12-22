@@ -2,7 +2,7 @@ The `DataReply` pattern lets a stored procedure communicate **business outcomes*
 
 Originally introduced in Artisan.Orm 1.1. For the design rationale and evolution of the pattern, see [The Artisan Way of Data Reply](https://github.com/lobodava/artisan-orm/blob/master/articles/03-data-reply.md).
 
-The behavior below describes the source being prepared for **4.1.0**, including explicit `Ok` handling. This is not an announcement that a 4.1.0 package is already published. Check an installed package's version and release notes before relying on these fixes; see [CHANGELOG.md](https://github.com/lobodava/artisan-orm/blob/master/CHANGELOG.md).
+In [Artisan.ORM 4.1.0](https://www.nuget.org/packages/Artisan.ORM/4.1.0), `CheckForDataReplyException` accepts an explicit `Ok` status and advances to the payload. If you use an older version, check the [changelog](https://github.com/lobodava/artisan-orm/blob/master/CHANGELOG.md) before relying on this behavior.
 
 DataReply is optional. Use it when a procedure's business validation needs structured status/message details. Ordinary repositories can return entities or scalars directly, and an application can use its own result and HTTP error model. The protocol does not require every data operation to return a wrapper.
 

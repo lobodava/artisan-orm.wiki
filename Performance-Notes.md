@@ -1,6 +1,6 @@
 Artisan.Orm is a thin layer over `SqlConnection` / `SqlCommand` / `SqlDataReader`. Most performance characteristics come straight from ADO.NET; this page lists the few decisions that meaningfully affect throughput and latency in real applications.
 
-The cache, ownership, and SQL corrections below describe the source being prepared for **4.1.0**. Measure the installed version and actual workload; historical examples are not benchmark guarantees.
+The cache, ownership, and SQL corrections below apply to **4.1.0**. Measure performance with your installed version and workload. Historical examples provide no benchmark guarantees.
 
 ### Connection pooling — the single biggest one
 

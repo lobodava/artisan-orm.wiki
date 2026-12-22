@@ -37,8 +37,8 @@ The runtime checks this promise during mapper discovery; the Roslyn analyzer che
 
 At runtime, a missing method required by the attribute causes `ArtisanMappingException` during lazy mapper discovery. Conventional signatures are public, static, non-generic methods as shown in [Mappers](Mappers). Reflection lookup and delegate compatibility determine which methods can be used; overloaded or incompatible methods can also fail validation.
 
-The current repository's **unreleased analyzer** also checks the contract at build time and during live document analysis. It reports errors `ART001`–`ART007` for missing mappings/functions, incompatible signatures, duplicate or ambiguous mappings, and invalid registrations. This is additional validation; the runtime checks remain. Check the installed package for analyzer availability rather than assuming every older release contains it.
+The analyzer bundled with **Artisan.ORM 4.1.0** checks the contract during builds and live document analysis. It reports errors `ART001`–`ART007` for missing mappings or functions, incompatible signatures, duplicate or ambiguous mappings, and invalid registrations. Runtime checks remain in place.
 
-The current unreleased fix makes `AllMain` enforce all three methods listed above at runtime as well as in analyzer checks. Older code enforced only `CreateObject` for that value. A read-only mapper should therefore declare `CreateObject`, rather than `AllMain`.
+In 4.1.0, both the analyzer and the runtime require all three methods listed above for `AllMain`. Earlier versions enforced only `CreateObject` for that value. A read-only mapper should declare `RequiredMethod.CreateObject`.
 
 The analyzer does not inspect a live database or prove that reader ordinals, SQL types, and nullability match. For full diagnostics and compatibility details, see [compile-time mapper validation (Roslyn)](Compile-time-Mapper-Validation) and [4.1.0 changes](https://github.com/lobodava/artisan-orm/blob/master/CHANGELOG.md).

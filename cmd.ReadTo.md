@@ -1,6 +1,6 @@
 SqlCommand extension method, which reads result of a **single** ```select``` with a single record to a value type (int, date, bool), string or single object. 
 
-For a complex entity type, the registered-mapper overload requires `[MapperFor(typeof(T))]` and a usable `CreateObject` method; missing mapping produces `ArtisanMappingException` at runtime. The current development analyzer can also report missing or incompatible mappings during compilation. Simple scalar types and inline-mapper overloads do not require a registered mapper.
+For a complex entity type, the registered-mapper overload requires `[MapperFor(typeof(T))]` and a usable `CreateObject` method. A missing mapping produces `ArtisanMappingException` at runtime. The [analyzer bundled with 4.1.0](Compile-time-Mapper-Validation) can also report missing or incompatible mappings during compilation. Simple scalar types and inline-mapper overloads do not require a registered mapper.
 
 This method:
 * Opens the connection if it was closed;

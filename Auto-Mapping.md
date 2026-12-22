@@ -1,6 +1,6 @@
 The `ReadAs*` family (`ReadAs<T>`, `ReadAsList<T>`, `ReadAsArray<T>`, `ReadAsDictionary`, etc.) reads result sets without requiring a hand-written mapper. Properties on `T` are matched to result-set columns by name (exact, case-sensitive matching) using a delegate built once via expression trees and then cached.
 
-The cache details below describe the source being prepared for **4.1.0**, not a statement that this package version has been published.
+The cache behavior below applies to **Artisan.ORM 4.1.0**.
 
 ### Lifecycle
 
